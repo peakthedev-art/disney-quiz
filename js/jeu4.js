@@ -3,7 +3,7 @@
 /* ==========================================================================
    Jeu 4 : une année, trois films
    - une année est affichée, trois films de la même époque sont proposés
-   - UN SEUL des trois films est sorti cette année-là (les deux autres ont une autre année)
+   - UN SEUL des trois films est sorti cette année-là, et les trois films ont trois années différentes
    - 1 point si on trouve le bon film, 0 sinon
    - 20 questions, deux questions d'une même partie n'ont jamais la même année
    - note finale sur 20, affichée et enregistrée par js/resultat.js
@@ -63,8 +63,8 @@
 
   /**
    * Pour chaque question, on tire une époque au hasard, puis un film cible et deux
-   * intrus de CETTE époque. Les intrus ont une autre année que la cible : la bonne
-   * réponse est donc toujours unique. Deux questions n'ont jamais la même année.
+   * intrus de CETTE époque. Les trois films ont toujours trois années différentes :
+   * la bonne réponse est donc unique. Deux questions n'ont jamais la même année.
    * Les trois propositions sont mélangées.
    */
   function creerQuestions(liste) {
@@ -76,10 +76,10 @@
       parEpoque.get(cible.epoque).filter((f) => f.AnneeDeSortie !== cible.AnneeDeSortie);
 
     // Une cible est possible si son année n'a pas encore été posée
-    // et si son époque contient assez de films d'une autre année.
+    // et si son époque contient assez d'AUTRES années pour les intrus.
     const ciblesPossibles = (films) =>
       films.filter(
-        (f) => !anneesVues.has(f.AnneeDeSortie) && intrusPossibles(f).length >= NB_PROPOSITIONS - 1
+        (f) => !anneesVues.has(f.AnneeDeSortie) && nbAnnees(intrusPossibles(f)) >= NB_PROPOSITIONS - 1
       );
 
     while (resultatQuestions.length < NB_QUESTIONS) {
@@ -89,7 +89,7 @@
       if (!epoquesPossibles.length) break;
 
       const cible = auHasard(ciblesPossibles(parEpoque.get(auHasard(epoquesPossibles))));
-      const intrus = melanger(intrusPossibles(cible)).slice(0, NB_PROPOSITIONS - 1);
+      const intrus = filmsAnneesDifferentes(intrusPossibles(cible), NB_PROPOSITIONS - 1);
 
       anneesVues.add(cible.AnneeDeSortie);
       resultatQuestions.push({
@@ -104,8 +104,8 @@
   async function init() {
     try {
       films = await chargerFilms();
-      if (films.length < NB_PROPOSITIONS || new Set(films.map((f) => f.AnneeDeSortie)).size < 2) {
-        throw new Error('Il faut au moins 3 films et 2 années différentes dans films.json.');
+      if (nbAnnees(films) < NB_PROPOSITIONS) {
+        throw new Error('Il faut des films d\'au moins 3 années différentes dans films.json.');
       }
       el.introStatut.textContent = `${films.length} films dans la liste. Prêt ?`;
       el.btnCommencer.disabled = false;

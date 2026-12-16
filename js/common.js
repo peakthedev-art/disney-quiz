@@ -90,6 +90,29 @@ function auHasard(tableau) {
   return tableau[Math.floor(Math.random() * tableau.length)];
 }
 
+/** Nombre d'années de sortie différentes dans une liste de films. */
+function nbAnnees(films) {
+  return new Set(films.map((f) => f.AnneeDeSortie)).size;
+}
+
+/**
+ * Tire au hasard `nombre` films ayant tous une année de sortie différente :
+ * on choisit d'abord des années distinctes, puis un film au hasard pour chacune
+ * (une année avec beaucoup de films n'est donc pas favorisée).
+ * Renvoie null s'il n'y a pas assez d'années différentes.
+ */
+function filmsAnneesDifferentes(films, nombre) {
+  const parAnnee = new Map();
+  for (const film of films) {
+    if (!parAnnee.has(film.AnneeDeSortie)) parAnnee.set(film.AnneeDeSortie, []);
+    parAnnee.get(film.AnneeDeSortie).push(film);
+  }
+  if (parAnnee.size < nombre) return null;
+  return melanger([...parAnnee.keys()])
+    .slice(0, nombre)
+    .map((annee) => auHasard(parAnnee.get(annee)));
+}
+
 async function chargerScores() {
   const reponse = await fetch(URL_API_SCORES, { cache: 'no-store' });
   const scores = await lireJson(reponse, 'Impossible de lire les scores');

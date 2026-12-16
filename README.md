@@ -17,7 +17,7 @@ Ouvrir `index.html` directement en double-clic ne fonctionne pas : le navigateur
 
 ## Époques
 
-Chaque film de `data/films.json` a un champ `epoque` : 1 = 1935 à 1950, 2 = 1951 à 1960, 3 = 1961 à 1970, et ainsi de suite par décennie (9 = 2021 à 2030). Les jeux 2, 3 et 4 tirent une époque au hasard à chaque question et ne proposent que des films de cette époque. Si un film est ajouté sans `epoque`, elle est calculée automatiquement à partir de l'année.
+Chaque film de `data/films.json` a un champ `epoque` : 1 = 1935 à 1950, 2 = 1951 à 1960, 3 = 1961 à 1970, et ainsi de suite par décennie (9 = 2021 à 2030). Le champ `type` indique la catégorie : `animation`, `pixar`, `live-action` ou `suite-dvd`. Les jeux 2, 3 et 4 tirent une époque au hasard à chaque question et ne proposent que des films de cette époque. Si un film est ajouté sans `epoque`, elle est calculée automatiquement à partir de l'année.
 
 ## Structure
 
@@ -49,7 +49,7 @@ disney-quiz/
 │   ├── profil.php      GET : lire le profil, POST : modifier prénom, nom ou thème
 │   └── donnees.php     GET : export complet, POST : importer ou réinitialiser
 └── data/
-    ├── films.json      Liste des films (nomDuFilm, AnneeDeSortie, epoque)
+    ├── films.json      Liste des films (nomDuFilm, AnneeDeSortie, epoque, type)
     ├── profil.json     Profil { prenom, nom, theme } (tout est facultatif)
     └── scores.json     Parties enregistrées
 ```
@@ -84,7 +84,7 @@ disney-quiz/
 
 ## Règles du jeu 4
 
-- Une année s'affiche (par exemple 2007) avec trois films proposés, tous de la même époque (champ `epoque`). Un seul est sorti cette année-là, les deux autres ont une autre année.
+- Une année s'affiche (par exemple 2007) avec trois films proposés, tous de la même époque (champ `epoque`). Les trois films ont toujours trois années de sortie différentes : un seul est sorti cette année-là.
 - Tu cliques sur le bon film : 1 point, sinon 0. Les années des trois films sont révélées après chaque réponse.
 - 20 questions par partie, avec une année différente à chaque question. Note sur 20 enregistrée avec `jeu: 4`.
 

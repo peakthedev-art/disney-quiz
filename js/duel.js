@@ -68,11 +68,6 @@
 
   /* ---------- Préparation des duels ---------- */
 
-  /** Vrai si la liste contient au moins deux années de sortie différentes. */
-  function aDeuxAnnees(liste) {
-    return new Set(liste.map((f) => f.AnneeDeSortie)).size >= 2;
-  }
-
   /**
    * Pour chaque duel, on tire une époque au hasard puis deux films de CETTE époque.
    * Un film n'est utilisé qu'une fois par partie, et deux films de même année
@@ -83,12 +78,11 @@
     const resultatDuels = [];
 
     while (resultatDuels.length < NB_DUELS) {
-      const epoquesPossibles = [...reserve.keys()].filter((e) => aDeuxAnnees(reserve.get(e)));
+      const epoquesPossibles = [...reserve.keys()].filter((e) => nbAnnees(reserve.get(e)) >= 2);
       if (!epoquesPossibles.length) break;
 
       const films = reserve.get(auHasard(epoquesPossibles));
-      const premier = auHasard(films);
-      const second = auHasard(films.filter((f) => f.AnneeDeSortie !== premier.AnneeDeSortie));
+      const [premier, second] = filmsAnneesDifferentes(films, 2);
 
       reserve.set(premier.epoque, films.filter((f) => f !== premier && f !== second));
       resultatDuels.push(melanger([premier, second])); // ordre gauche/droite aléatoire
@@ -99,8 +93,7 @@
   async function init() {
     try {
       films = await chargerFilms();
-      const annees = new Set(films.map((f) => f.AnneeDeSortie));
-      if (annees.size < 2) {
+      if (nbAnnees(films) < 2) {
         throw new Error('Il faut au moins deux films avec des années différentes dans films.json.');
       }
       el.introStatut.textContent = `${films.length} films dans la liste. Prêt ?`;
