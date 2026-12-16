@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Jeu 3 : une année, trois films
-   - une année est affichée, trois films sont proposés
+   - une année est affichée, trois films de la même époque sont proposés
    - UN SEUL des trois films est sorti cette année-là (les deux autres ont une autre année)
    - 1 point si on trouve le bon film, 0 sinon
    - 20 questions, deux questions d'une même partie n'ont jamais la même année
@@ -62,32 +62,43 @@
   /* ---------- Préparation des questions ---------- */
 
   /**
-   * Choisit des films cibles d'années toutes différentes, puis ajoute à chacun deux
-   * films d'une AUTRE année : la bonne réponse est donc toujours unique.
+   * Pour chaque question, on tire une époque au hasard, puis un film cible et deux
+   * intrus de CETTE époque. Les intrus ont une autre année que la cible : la bonne
+   * réponse est donc toujours unique. Deux questions n'ont jamais la même année.
    * Les trois propositions sont mélangées.
    */
   function creerQuestions(liste) {
+    const parEpoque = grouperParEpoque(liste);
     const anneesVues = new Set();
-    const cibles = [];
-    for (const film of melanger(liste)) {
-      if (anneesVues.has(film.AnneeDeSortie)) continue;
-      anneesVues.add(film.AnneeDeSortie);
-      cibles.push(film);
-      if (cibles.length === NB_QUESTIONS) break;
-    }
+    const resultatQuestions = [];
 
-    return cibles
-      .map((cible) => {
-        const intrus = melanger(liste.filter((f) => f.AnneeDeSortie !== cible.AnneeDeSortie))
-          .slice(0, NB_PROPOSITIONS - 1);
-        if (intrus.length < NB_PROPOSITIONS - 1) return null;
-        return {
-          annee: cible.AnneeDeSortie,
-          bonne: cible,
-          propositions: melanger([cible, ...intrus]),
-        };
-      })
-      .filter(Boolean);
+    const intrusPossibles = (cible) =>
+      parEpoque.get(cible.epoque).filter((f) => f.AnneeDeSortie !== cible.AnneeDeSortie);
+
+    // Une cible est possible si son année n'a pas encore été posée
+    // et si son époque contient assez de films d'une autre année.
+    const ciblesPossibles = (films) =>
+      films.filter(
+        (f) => !anneesVues.has(f.AnneeDeSortie) && intrusPossibles(f).length >= NB_PROPOSITIONS - 1
+      );
+
+    while (resultatQuestions.length < NB_QUESTIONS) {
+      const epoquesPossibles = [...parEpoque.keys()].filter(
+        (e) => ciblesPossibles(parEpoque.get(e)).length > 0
+      );
+      if (!epoquesPossibles.length) break;
+
+      const cible = auHasard(ciblesPossibles(parEpoque.get(auHasard(epoquesPossibles))));
+      const intrus = melanger(intrusPossibles(cible)).slice(0, NB_PROPOSITIONS - 1);
+
+      anneesVues.add(cible.AnneeDeSortie);
+      resultatQuestions.push({
+        annee: cible.AnneeDeSortie,
+        bonne: cible,
+        propositions: melanger([cible, ...intrus]),
+      });
+    }
+    return resultatQuestions;
   }
 
   async function init() {

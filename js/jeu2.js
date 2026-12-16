@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Jeu 2 : trouve le film le plus récent
-   - 20 duels de deux films tirés dans data/films.json
+   - 20 duels de deux films tirés dans data/films.json, toujours de la même époque
    - les deux films d'un duel ont TOUJOURS une année de sortie différente
    - 1 point si on clique sur le plus récent, 0 sinon
    - note finale sur 20, affichée et enregistrée par js/resultat.js
@@ -58,20 +58,29 @@
 
   /* ---------- Préparation des duels ---------- */
 
+  /** Vrai si la liste contient au moins deux années de sortie différentes. */
+  function aDeuxAnnees(liste) {
+    return new Set(liste.map((f) => f.AnneeDeSortie)).size >= 2;
+  }
+
   /**
-   * Mélange la liste, puis associe les films deux par deux.
+   * Pour chaque duel, on tire une époque au hasard puis deux films de CETTE époque.
    * Un film n'est utilisé qu'une fois par partie, et deux films de même année
-   * ne sont jamais associés (on prend le premier film restant d'une année différente).
+   * ne sont jamais associés.
    */
   function creerDuels(liste) {
-    const reserve = melanger(liste);
+    const reserve = grouperParEpoque(liste); // films encore disponibles, par époque
     const resultatDuels = [];
 
-    while (resultatDuels.length < NB_DUELS && reserve.length >= 2) {
-      const premier = reserve.shift();
-      const i = reserve.findIndex((f) => f.AnneeDeSortie !== premier.AnneeDeSortie);
-      if (i === -1) continue; // aucun adversaire possible pour ce film, on l'écarte
-      const second = reserve.splice(i, 1)[0];
+    while (resultatDuels.length < NB_DUELS) {
+      const epoquesPossibles = [...reserve.keys()].filter((e) => aDeuxAnnees(reserve.get(e)));
+      if (!epoquesPossibles.length) break;
+
+      const films = reserve.get(auHasard(epoquesPossibles));
+      const premier = auHasard(films);
+      const second = auHasard(films.filter((f) => f.AnneeDeSortie !== premier.AnneeDeSortie));
+
+      reserve.set(premier.epoque, films.filter((f) => f !== premier && f !== second));
       resultatDuels.push(melanger([premier, second])); // ordre gauche/droite aléatoire
     }
     return resultatDuels;

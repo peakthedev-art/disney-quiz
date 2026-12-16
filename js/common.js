@@ -24,9 +24,35 @@ async function chargerFilms() {
   const reponse = await fetch(URL_FILMS, { cache: 'no-store' });
   const films = await lireJson(reponse, 'Impossible de charger la liste des films');
   if (!Array.isArray(films)) throw new Error('Le fichier films.json doit contenir une liste.');
-  return films.filter(
-    (f) => f && typeof f.nomDuFilm === 'string' && Number.isInteger(f.AnneeDeSortie)
-  );
+  return films
+    .filter((f) => f && typeof f.nomDuFilm === 'string' && Number.isInteger(f.AnneeDeSortie))
+    .map((f) => ({
+      ...f,
+      // Si un film a été ajouté sans époque, on la calcule à partir de l'année.
+      epoque: Number.isInteger(f.epoque) ? f.epoque : epoqueDe(f.AnneeDeSortie),
+    }));
+}
+
+/**
+ * Époque d'une année : 1 = 1935 à 1950, 2 = 1951 à 1960, 3 = 1961 à 1970, etc.
+ */
+function epoqueDe(annee) {
+  return annee <= 1950 ? 1 : Math.ceil((annee - 1950) / 10) + 1;
+}
+
+/** Regroupe les films par époque : Map { epoque => [films] }. */
+function grouperParEpoque(films) {
+  const groupes = new Map();
+  for (const film of films) {
+    if (!groupes.has(film.epoque)) groupes.set(film.epoque, []);
+    groupes.get(film.epoque).push(film);
+  }
+  return groupes;
+}
+
+/** Élément tiré au hasard dans un tableau (undefined s'il est vide). */
+function auHasard(tableau) {
+  return tableau[Math.floor(Math.random() * tableau.length)];
 }
 
 async function chargerScores() {
