@@ -17,7 +17,7 @@ Ouvrir `index.html` directement en double-clic ne fonctionne pas : le navigateur
 
 ## Époques
 
-Chaque film de `data/films.json` a un champ `epoque` : 1 = 1935 à 1950, 2 = 1951 à 1960, 3 = 1961 à 1970, et ainsi de suite par décennie (9 = 2021 à 2030). Les jeux 2 et 3 tirent une époque au hasard à chaque question et ne proposent que des films de cette époque. Si un film est ajouté sans `epoque`, elle est calculée automatiquement à partir de l'année.
+Chaque film de `data/films.json` a un champ `epoque` : 1 = 1935 à 1950, 2 = 1951 à 1960, 3 = 1961 à 1970, et ainsi de suite par décennie (9 = 2021 à 2030). Les jeux 2, 3 et 4 tirent une époque au hasard à chaque question et ne proposent que des films de cette époque. Si un film est ajouté sans `epoque`, elle est calculée automatiquement à partir de l'année.
 
 ## Structure
 
@@ -26,7 +26,8 @@ disney-quiz/
 ├── index.html          Accueil : ticket de la meilleure note, chiffres, histogramme, liste des jeux
 ├── jeu1.html           Jeu 1 : devine l'année de sortie
 ├── jeu2.html           Jeu 2 : trouve le film le plus récent
-├── jeu3.html           Jeu 3 : trouve le film sorti une année donnée
+├── jeu3.html           Jeu 3 : trouve le film le plus ancien
+├── jeu4.html           Jeu 4 : trouve le film sorti une année donnée
 ├── historique.html     Toutes les parties, détail des réponses, films les plus ratés
 ├── css/
 │   └── style.css       Style commun à toutes les pages
@@ -35,8 +36,8 @@ disney-quiz/
 │   ├── resultat.js     Écran de résultat partagé (note, anneau, récap, sauvegarde)
 │   ├── index.js        Logique de l'accueil
 │   ├── jeu1.js         Logique du jeu 1
-│   ├── jeu2.js         Logique du jeu 2
-│   ├── jeu3.js         Logique du jeu 3
+│   ├── duel.js         Logique des jeux 2 et 3 (duels)
+│   ├── jeu4.js         Logique du jeu 4
 │   └── historique.js   Logique de l'historique
 ├── api/
 │   └── scores.php      GET : lire les scores, POST : ajouter une partie
@@ -60,9 +61,15 @@ disney-quiz/
 
 ## Règles du jeu 3
 
+- Exactement comme le jeu 2, mais il faut cliquer sur le film le plus **ancien**.
+- Le code est partagé avec le jeu 2 dans `js/duel.js` (réglé par `data-sens="ancien"` dans `jeu3.html`).
+- Note finale sur 20, enregistrée dans `data/scores.json` avec `jeu: 3`.
+
+## Règles du jeu 4
+
 - Une année s'affiche (par exemple 2007) avec trois films proposés, tous de la même époque (champ `epoque`). Un seul est sorti cette année-là, les deux autres ont une autre année.
 - Tu cliques sur le bon film : 1 point, sinon 0. Les années des trois films sont révélées après chaque réponse.
-- 20 questions par partie, avec une année différente à chaque question. Note sur 20 enregistrée avec `jeu: 3`.
+- 20 questions par partie, avec une année différente à chaque question. Note sur 20 enregistrée avec `jeu: 4`.
 
 ## Ajouter des films
 

@@ -306,7 +306,7 @@ main { padding-block: 3.5rem 4rem; }
 
 .jeux {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.2rem;
 }
 
@@ -608,7 +608,7 @@ input[type='number']:disabled { opacity: 0.7; }
 }
 
 /* ==========================================================================
-   Jeu 2 : duel entre deux films
+   Jeux 2 et 3 : duel entre deux films
    ========================================================================== */
 
 .consigne { margin-top: 1.8rem; font-size: clamp(1.3rem, 3vw, 1.7rem); }

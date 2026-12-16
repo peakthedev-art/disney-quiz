@@ -18,6 +18,7 @@
         <a href="jeu1.html">Jeu 1</a>
         <a href="jeu2.html">Jeu 2</a>
         <a href="jeu3.html" aria-current="page">Jeu 3</a>
+        <a href="jeu4.html">Jeu 4</a>
         <a href="historique.html">Historique</a>
       </nav>
     </div>
@@ -27,13 +28,13 @@
 
     <!-- Écran 1 : présentation -->
     <section id="ecran-intro" class="panneau">
-      <h1>Jeu 3 : le bon film</h1>
-      <p class="chapo">Une année s'affiche et trois films de la même époque te sont proposés. Un seul est sorti cette année-là. Une bonne réponse vaut 1 point, une mauvaise 0. 20 questions par partie, note sur 20 à la fin.</p>
+      <h1>Jeu 3 : le plus ancien</h1>
+      <p class="chapo">Deux films apparaissent face à face. Clique sur celui qui est sorti en premier. Une bonne réponse vaut 1 point, une mauvaise 0. Les deux films sont de la même époque mais n'ont jamais la même année de sortie. 20 duels par partie, note sur 20 à la fin.</p>
       <p id="intro-statut" class="statut" role="status">Chargement des films…</p>
       <button id="btn-commencer" class="btn btn-primaire" type="button" disabled>Commencer la partie</button>
     </section>
 
-    <!-- Écran 2 : questions -->
+    <!-- Écran 2 : duels -->
     <section id="ecran-quiz" class="panneau" hidden>
       <div class="quiz-haut">
         <p id="compteur"></p>
@@ -43,24 +44,16 @@
         <span id="barre"></span>
       </div>
 
-      <h2 id="consigne" class="consigne">Quel film est sorti en…</h2>
+      <h2 id="consigne" class="consigne">Quel film est sorti en premier ?</h2>
 
-      <div class="pellicule">
-        <p id="annee-cible" class="annee-cible"></p>
-      </div>
-
-      <div class="trio" role="group" aria-labelledby="consigne">
+      <div class="duel" role="group" aria-labelledby="consigne">
         <button id="carte-0" class="carte-film" type="button">
           <span class="carte-titre"></span>
           <span class="carte-annee" hidden></span>
           <span class="carte-badge" hidden></span>
         </button>
+        <span class="ou" aria-hidden="true">ou</span>
         <button id="carte-1" class="carte-film" type="button">
-          <span class="carte-titre"></span>
-          <span class="carte-annee" hidden></span>
-          <span class="carte-badge" hidden></span>
-        </button>
-        <button id="carte-2" class="carte-film" type="button">
           <span class="carte-titre"></span>
           <span class="carte-annee" hidden></span>
           <span class="carte-badge" hidden></span>
@@ -69,7 +62,7 @@
 
       <div id="feedback" class="feedback" role="status" hidden>
         <p id="feedback-texte"></p>
-        <button id="btn-suivant" class="btn btn-primaire" type="button">Question suivante</button>
+        <button id="btn-suivant" class="btn btn-primaire" type="button">Duel suivant</button>
       </div>
     </section>
 
@@ -105,6 +98,6 @@
 
   <script src="js/common.js"></script>
   <script src="js/resultat.js"></script>
-  <script src="js/jeu3.js"></script>
+  <script src="js/duel.js" data-jeu="3" data-sens="ancien"></script>
 </body>
 </html>

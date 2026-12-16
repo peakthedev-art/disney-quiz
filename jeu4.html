@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disney, quelle année ? Jeu 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="marque" href="index.html">Disney, quelle année ?</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="jeu1.html">Jeu 1</a>
+        <a href="jeu2.html">Jeu 2</a>
+        <a href="jeu3.html">Jeu 3</a>
+        <a href="jeu4.html" aria-current="page">Jeu 4</a>
+        <a href="historique.html">Historique</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container etroit">
+
+    <!-- Écran 1 : présentation -->
+    <section id="ecran-intro" class="panneau">
+      <h1>Jeu 4 : le bon film</h1>
+      <p class="chapo">Une année s'affiche et trois films de la même époque te sont proposés. Un seul est sorti cette année-là. Une bonne réponse vaut 1 point, une mauvaise 0. 20 questions par partie, note sur 20 à la fin.</p>
+      <p id="intro-statut" class="statut" role="status">Chargement des films…</p>
+      <button id="btn-commencer" class="btn btn-primaire" type="button" disabled>Commencer la partie</button>
+    </section>
+
+    <!-- Écran 2 : questions -->
+    <section id="ecran-quiz" class="panneau" hidden>
+      <div class="quiz-haut">
+        <p id="compteur"></p>
+        <p>Points : <strong id="points-courants">0</strong></p>
+      </div>
+      <div class="progression" id="progression" role="progressbar" aria-label="Progression de la partie" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+        <span id="barre"></span>
+      </div>
+
+      <h2 id="consigne" class="consigne">Quel film est sorti en…</h2>
+
+      <div class="pellicule">
+        <p id="annee-cible" class="annee-cible"></p>
+      </div>
+
+      <div class="trio" role="group" aria-labelledby="consigne">
+        <button id="carte-0" class="carte-film" type="button">
+          <span class="carte-titre"></span>
+          <span class="carte-annee" hidden></span>
+          <span class="carte-badge" hidden></span>
+        </button>
+        <button id="carte-1" class="carte-film" type="button">
+          <span class="carte-titre"></span>
+          <span class="carte-annee" hidden></span>
+          <span class="carte-badge" hidden></span>
+        </button>
+        <button id="carte-2" class="carte-film" type="button">
+          <span class="carte-titre"></span>
+          <span class="carte-annee" hidden></span>
+          <span class="carte-badge" hidden></span>
+        </button>
+      </div>
+
+      <div id="feedback" class="feedback" role="status" hidden>
+        <p id="feedback-texte"></p>
+        <button id="btn-suivant" class="btn btn-primaire" type="button">Question suivante</button>
+      </div>
+    </section>
+
+    <!-- Écran 3 : résultat -->
+    <section id="ecran-fin" class="panneau" hidden>
+      <h1>Séance terminée</h1>
+
+      <div class="fin-haut">
+        <div class="anneau">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="fond" cx="60" cy="60" r="52"></circle>
+            <circle class="progres" id="anneau-progres" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <p class="anneau-note" aria-label="Note finale"><span id="note-finale">0</span><small id="note-total">/20</small></p>
+        </div>
+
+        <div class="fin-texte">
+          <p id="message-fin" class="message-fin"></p>
+          <p id="statut-sauvegarde" class="statut" role="status"></p>
+          <div class="actions">
+            <button id="btn-rejouer" class="btn btn-primaire" type="button">Rejouer</button>
+            <a class="btn btn-fantome" href="index.html">Retour à l'accueil</a>
+            <button id="btn-reessayer" class="btn btn-fantome" type="button" hidden>Réessayer l'enregistrement</button>
+          </div>
+        </div>
+      </div>
+
+      <h2>Ton récap</h2>
+      <ul id="recap" class="recap"></ul>
+    </section>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/resultat.js"></script>
+  <script src="js/jeu4.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==========================================================================
-   Jeu 3 : une année, trois films
+   Jeu 4 : une année, trois films
    - une année est affichée, trois films de la même époque sont proposés
    - UN SEUL des trois films est sorti cette année-là (les deux autres ont une autre année)
    - 1 point si on trouve le bon film, 0 sinon
@@ -213,7 +213,7 @@
     index++;
     if (index >= questions.length) {
       afficherEcran('fin');
-      resultat.afficher({ jeu: 3, score: points, total: questions.length, details });
+      resultat.afficher({ jeu: 4, score: points, total: questions.length, details });
     } else {
       afficherQuestion();
     }

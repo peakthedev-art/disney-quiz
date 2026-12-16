@@ -8,7 +8,7 @@
 
   let tousLesScores = [];
 
-  const NOMS_JEUX = { 1: 'Jeu 1', 2: 'Jeu 2', 3: 'Jeu 3' };
+  const NOMS_JEUX = { 1: 'Jeu 1', 2: 'Jeu 2', 3: 'Jeu 3', 4: 'Jeu 4' };
 
   function rendreSeances(scores) {
     const recentes = [...scores].sort((a, b) => new Date(b.date) - new Date(a.date));

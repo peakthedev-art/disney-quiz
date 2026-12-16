@@ -168,7 +168,8 @@ function rendreChiffres(stats) {
 
 /**
  * Lignes de récap d'une partie.
- * jeu 1 : année de sortie / jeu 2 : film le plus récent / jeu 3 : film d'une année donnée
+ * jeu 1 : année de sortie / jeu 2 : film le plus récent / jeu 3 : film le plus ancien
+ * jeu 4 : film d'une année donnée
  */
 function rendreRecap(details, jeu) {
   return details
@@ -177,12 +178,12 @@ function rendreRecap(details, jeu) {
       const type = jeu || (d.bonChoix ? 2 : 1);
       let info;
 
-      if (type === 3) {
+      if (type === 4) {
         const complement = !ok && d.choix ? `, tu as choisi ${echapper(d.choix)} (${d.reponse})` : '';
         info = `Sorti en ${d.bonneReponse} : <strong>${echapper(d.bonChoix || '')}</strong>${complement}`;
-      } else if (type === 2) {
+      } else if (type === 2 || type === 3) {
         const complement = !ok && d.choix ? `, tu as choisi ${echapper(d.choix)} (${d.reponse})` : '';
-        info = `Plus récent : <strong>${echapper(d.bonChoix || '')}</strong> (${d.bonneReponse})${complement}`;
+        info = `${type === 3 ? 'Plus ancien' : 'Plus récent'} : <strong>${echapper(d.bonChoix || '')}</strong> (${d.bonneReponse})${complement}`;
       } else {
         const complement = !ok && d.reponse != null ? `, tu as répondu ${d.reponse}` : '';
         info = `Sorti en <strong>${d.bonneReponse}</strong>${complement}`;

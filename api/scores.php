@@ -41,7 +41,7 @@ function nettoyerPartie($entree): ?array
     $score = $entree['score'] ?? null;
     $total = $entree['total'] ?? null;
 
-    if (!is_int($jeu) || $jeu < 1 || $jeu > 3) return null;
+    if (!is_int($jeu) || $jeu < 1 || $jeu > 4) return null;
     if (!is_int($total) || $total < 1 || $total > 50) return null;
     if (!is_int($score) || $score < 0 || $score > $total) return null;
 
@@ -60,7 +60,7 @@ function nettoyerPartie($entree): ?array
             'bonneReponse' => $bonne,
             'correct' => $reponse === $bonne,
         ];
-        // Champs optionnels du jeu 2 : film choisi et film réellement le plus récent
+        // Champs optionnels des jeux 2, 3 et 4 : film choisi et bon film
         foreach (['choix', 'bonChoix'] as $cle) {
             if (isset($d[$cle]) && is_string($d[$cle])) {
                 $ligne[$cle] = mb_substr($d[$cle], 0, 120);
