@@ -20,7 +20,7 @@ type Message = { ok: boolean; titre: string; texte: string };
 function bilanImport(r: BilanImport): string {
   const phrases = [
     r.mode === 'ajouter'
-      ? `${pluriel(r.importees, 'partie ajoutée', 'parties ajoutées')}, tu en as maintenant ${r.total}.`
+      ? `${pluriel(r.importees - r.dejaPresentes, 'partie ajoutée', 'parties ajoutées')}, tu en as maintenant ${r.total}.`
       : `${pluriel(r.importees, 'partie importée', 'parties importées')}.`,
   ];
   if (r.dejaPresentes) phrases.push(`${pluriel(r.dejaPresentes, 'partie était', 'parties étaient')} déjà là.`);
