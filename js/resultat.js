@@ -25,8 +25,11 @@ function initialiserResultat() {
     recap: $('#recap'),
   };
 
+  const titreFin = document.querySelector('#ecran-fin h1');
+
   let partie = null;
   let enregistree = false;
+  let enCours = false;
 
   function messageFinal(note) {
     if (note >= 18) return 'Mémoire de cinémathèque. Tu connais ton Disney sur le bout des doigts.';
@@ -52,7 +55,8 @@ function initialiserResultat() {
   }
 
   async function sauvegarder() {
-    if (enregistree || !partie) return;
+    if (enregistree || enCours || !partie) return;
+    enCours = true;
 
     el.statut.classList.remove('statut-erreur');
     el.statut.textContent = 'Enregistrement du score…';
@@ -66,6 +70,8 @@ function initialiserResultat() {
       el.statut.classList.add('statut-erreur');
       el.statut.textContent = `Le score n'a pas pu être enregistré. ${messageErreur(erreur)}`;
       el.btnReessayer.hidden = false;
+    } finally {
+      enCours = false;
     }
   }
 
@@ -89,6 +95,12 @@ function initialiserResultat() {
     });
     animerNote(score);
 
+    // Le bouton qui avait le focus vient d'être masqué : on le place sur le titre de l'écran
+    if (titreFin) {
+      titreFin.tabIndex = -1;
+      titreFin.focus({ preventScroll: true });
+    }
+
     sauvegarder();
   }
 
@@ -97,7 +109,13 @@ function initialiserResultat() {
   return {
     afficher,
     surRejouer(fonction) {
-      el.btnRejouer.addEventListener('click', fonction);
+      el.btnRejouer.addEventListener('click', () => {
+        const perdue = partie && !enregistree && !enCours;
+        if (perdue && !confirm("Cette partie n'a pas été enregistrée. Si tu rejoues, elle sera perdue.\n\nRejouer quand même ?")) {
+          return;
+        }
+        fonction();
+      });
     },
   };
 }

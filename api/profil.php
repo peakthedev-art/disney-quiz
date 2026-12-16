@@ -2,11 +2,11 @@
 declare(strict_types=1);
 
 /**
- * API du profil (data/profil.json).
+ * API du profil du joueur.
  *   GET  api/profil.php : renvoie le profil { prenom, nom, theme }
  *   POST api/profil.php : met à jour les champs envoyés et renvoie le profil complet
  *
- * Prénom et nom sont facultatifs (chaîne vide si non renseignés).
+ * Prénom et nom sont facultatifs (chaîne vide si non renseignés, 40 caractères au plus).
  * theme : "nuit" (par défaut) ou "jour".
  */
 
@@ -15,22 +15,23 @@ require __DIR__ . '/commun.php';
 $methode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($methode === 'GET') {
-    repondre(200, lireProfil());
+    repondre(200, lireDonnees()['profil']);
 }
 
 if ($methode === 'POST') {
-    $corps = lireCorps();
-    if (!is_array($corps)) {
+    $champs = champsProfil(lireCorps());
+    if ($champs === null) {
         repondre(400, ['erreur' => 'Profil invalide.']);
     }
 
     // On ne change que les champs envoyés : le thème peut être enregistré seul.
-    $profil = modifierJson(FICHIER_PROFIL, PROFIL_PAR_DEFAUT, function ($actuel) use ($corps) {
-        $champs = array_intersect_key($corps, PROFIL_PAR_DEFAUT);
-        return nettoyerProfil(array_merge(nettoyerProfil($actuel), $champs));
+    $donnees = modifierDonnees(function (array $donnees) use ($champs) {
+        $donnees['profil'] = nettoyerProfil(array_merge($donnees['profil'], $champs));
+        return $donnees;
     });
 
-    repondre(200, $profil);
+    repondre(200, $donnees['profil']);
 }
 
+header('Allow: GET, POST');
 repondre(405, ['erreur' => 'Méthode non autorisée.']);

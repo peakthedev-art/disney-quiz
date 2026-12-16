@@ -53,7 +53,7 @@
     if (!scores.length) {
       carnet.innerHTML = `
         ${rendreChiffres(stats)}
-        <p class="vide" style="margin-top:1.2rem">Ton carnet est vide. Lance le jeu 1 pour y inscrire ta première note.</p>`;
+        <p class="vide" style="margin-top:1.2rem">Ton carnet est vide. Choisis un jeu ci-dessous pour y inscrire ta première note.</p>`;
       return;
     }
 

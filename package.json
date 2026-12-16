@@ -2,8 +2,8 @@
   "name": "disney-quiz",
   "version": "1.0.0",
   "private": true,
-  "description": "Quiz Disney (HTML/CSS/JS + API PHP pour les scores)",
+  "description": "Quiz Disney (HTML/CSS/JS + API PHP, un fichier de données par joueur)",
   "scripts": {
-    "dev": "php -S localhost:8000"
+    "dev": "php -d display_errors=0 -d expose_php=0 -d post_max_size=8M -d upload_max_filesize=8M -S localhost:8000 routeur.php"
   }
 }

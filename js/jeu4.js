@@ -88,7 +88,9 @@
       );
       if (!epoquesPossibles.length) break;
 
-      const cible = auHasard(ciblesPossibles(parEpoque.get(auHasard(epoquesPossibles))));
+      // Époque tirée selon son nombre de films possibles : chaque film a la même chance
+      const epoque = auHasardPondere(epoquesPossibles, (e) => ciblesPossibles(parEpoque.get(e)).length);
+      const cible = auHasard(ciblesPossibles(parEpoque.get(epoque)));
       const intrus = filmsAnneesDifferentes(intrusPossibles(cible), NB_PROPOSITIONS - 1);
 
       anneesVues.add(cible.AnneeDeSortie);

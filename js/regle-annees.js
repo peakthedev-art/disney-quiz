@@ -12,12 +12,12 @@
    - clavier : flèches (1 an), Page préc./suiv. (10 ans), Début / Fin, Entrée pour valider
 
    Utilisation :
-     const regle = creerRegleAnnees(element, { min: 1930, max: 2026, depart: 1980, surValidation });
+     const regle = creerRegleAnnees(element, { min: 1930, max: 2026, depart: 2000, surValidation });
      regle.valeur();              // année choisie
      regle.placer(1995);          // place la réglette (sans animation)
      regle.verrouiller(true);     // bloque les interactions
      regle.montrerResultat(choisie, bonne);
-     regle.reinitialiser(1980);
+     regle.reinitialiser(2000);
    ========================================================================== */
 
 function creerRegleAnnees(element, { min, max, depart, surValidation }) {
@@ -33,6 +33,7 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
   let cibleAnimation = null; // année visée par l'animation en cours
   let finMolette = null;
   let minuteurCorrection = null;
+  let marques = { ratee: null, bonne: null }; // années marquées pendant la correction
 
   /* ---------- Construction de la piste ---------- */
 
@@ -54,6 +55,16 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
       `<span class="regle-graduations" style="left:0;width:${(max - min) * pas + 1}px"></span>`
     );
     piste.innerHTML = morceaux.join('');
+    marquer();
+  }
+
+  /** Remet les marques rouge / verte de la correction (la piste a pu être reconstruite). */
+  function marquer() {
+    piste.querySelectorAll('.bonne, .ratee').forEach((n) => n.classList.remove('bonne', 'ratee'));
+    for (const [classe, annee] of Object.entries(marques)) {
+      const etiquette = annee === null ? null : piste.querySelector(`[data-annee="${annee}"]`);
+      if (etiquette) etiquette.classList.add(classe);
+    }
   }
 
   /* ---------- Affichage ---------- */
@@ -184,6 +195,7 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
       arreterAnimation();
       position = borner(position + delta / pas);
       afficher();
+      cibleAnimation = Math.round(position); // année retenue si on valide avant l'aimantation
       clearTimeout(finMolette);
       finMolette = setTimeout(aimanter, 140);
     },
@@ -208,7 +220,8 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
       animerVers(max);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (surValidation) surValidation();
+      // Touche maintenue : on ne valide pas en rafale
+      if (!e.repeat && surValidation) surValidation();
     }
   });
 
@@ -237,7 +250,9 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
   });
 
   return {
-    valeur: () => Math.round(position),
+    // Année visée : si la réglette est encore en mouvement (animation, élan, molette),
+    // c'est l'année où elle va s'arrêter, pas la position intermédiaire.
+    valeur: () => cibleAnimation ?? Math.round(position),
 
     deplacer(annees) {
       deplacer(annees, cibleAnimation ?? Math.round(position));
@@ -265,16 +280,14 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
     montrerResultat(choisie, bonne) {
       position = borner(choisie);
       afficher();
-      const etiquette = (annee) => piste.querySelector(`[data-annee="${annee}"]`);
-
       if (choisie === bonne) {
         curseur.classList.add('ok');
         return;
       }
 
       curseur.classList.add('ko');
-      if (etiquette(choisie)) etiquette(choisie).classList.add('ratee');
-      if (etiquette(bonne)) etiquette(bonne).classList.add('bonne');
+      marques = { ratee: choisie, bonne };
+      marquer();
 
       minuteurCorrection = setTimeout(() => {
         animerVers(bonne, {
@@ -290,7 +303,8 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
       clearTimeout(minuteurCorrection);
       arreterAnimation();
       curseur.classList.remove('ok', 'ko');
-      piste.querySelectorAll('.bonne, .ratee').forEach((n) => n.classList.remove('bonne', 'ratee'));
+      marques = { ratee: null, bonne: null };
+      marquer();
       this.verrouiller(false);
       this.placer(annee);
     },

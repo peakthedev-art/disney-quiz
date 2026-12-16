@@ -12,7 +12,7 @@
   const NB_QUESTIONS = 20;
   const ANNEE_MIN = 1930;
   const ANNEE_MAX = new Date().getFullYear() + 1;
-  const ANNEE_DEPART = 1980; // position de la réglette au début de chaque question
+  const ANNEE_DEPART = 2000; // position de la réglette au début de chaque question (milieu des films)
 
   const $ = (sel) => document.querySelector(sel);
 

@@ -28,7 +28,7 @@
 
   <main class="container etroit">
     <h1 id="titre-profil">Ton profil</h1>
-    <p class="chapo">Tes informations et tes réglages. Tout est enregistré dans data/profil.json, rien n'est obligatoire.</p>
+    <p class="chapo">Tes informations et tes réglages. Rien n'est obligatoire.</p>
 
     <!-- Identité -->
     <section class="panneau reglage" aria-labelledby="titre-identite">
@@ -71,6 +71,7 @@
     <!-- Données -->
     <section class="panneau reglage" aria-labelledby="titre-donnees">
       <h2 id="titre-donnees">Tes données</h2>
+      <p class="note-donnees">Ton profil et tes parties sont liés à ce navigateur, sans compte ni mot de passe. Pour les garder ou les retrouver sur un autre appareil, exporte-les puis importe le fichier là-bas.</p>
       <p id="resume-donnees" class="statut">Chargement…</p>
 
       <div class="ligne-reglage">
@@ -84,7 +85,7 @@
       <div class="ligne-reglage">
         <div>
           <h3>Importer</h3>
-          <p>Recharge un fichier exporté. Il <strong>remplace</strong> ton profil et tes parties actuels.</p>
+          <p>Recharge un fichier exporté (8 Mo au plus). Il <strong>remplace</strong> ton profil et tes parties actuels.</p>
         </div>
         <label id="btn-importer" class="btn btn-fantome" for="fichier-import">Choisir un fichier</label>
         <input id="fichier-import" class="visuellement-cache" type="file" accept="application/json,.json">
@@ -121,7 +122,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Le profil est enregistré dans data/profil.json, les scores dans data/scores.json.</p>
+    <p>Ton profil et tes parties sont liés à ce navigateur. Pense à les exporter pour les garder.</p>
   </footer>
 
   <script src="js/common.js"></script>

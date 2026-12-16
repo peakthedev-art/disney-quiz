@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Page Profil
-   - prénom et nom (facultatifs), enregistrés dans data/profil.json
+   - prénom et nom (facultatifs), enregistrés dans le fichier de données du joueur
    - thème jour / nuit, appliqué tout de suite et enregistré
    - export de toutes les données (profil + parties) en JSON
    - import d'un export (remplace les données actuelles)
@@ -38,7 +38,20 @@
     statutDonnees: $('#statut-donnees'),
   };
 
+  const TAILLE_MAX_IMPORT = 8 * 1024 * 1024; // même limite que le serveur (api/commun.php)
+
   let profil = { prenom: '', nom: '', theme: 'nuit' };
+
+  function enMo(octets) {
+    return `${formaterNombre(octets / 1024 / 1024)} Mo`;
+  }
+
+  /** Date du jour au format AAAA-MM-JJ, en heure locale. */
+  function dateDuJour() {
+    const d = new Date();
+    const deux = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
+  }
 
   /* ---------- Affichage ---------- */
 
@@ -121,7 +134,7 @@
       const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
       const lien = document.createElement('a');
       lien.href = URL.createObjectURL(blob);
-      lien.download = `disney-quiz-${new Date().toISOString().slice(0, 10)}.json`;
+      lien.download = `disney-quiz-${dateDuJour()}.json`;
       document.body.appendChild(lien);
       lien.click();
       lien.remove();
@@ -204,7 +217,12 @@
     el.importMessage.hidden = true;
   }
 
-  /** POST JSON avec suivi de l'envoi (fetch ne donne pas la progression de l'envoi). */
+  /**
+   * POST JSON avec suivi de l'envoi (fetch ne donne pas la progression de l'envoi).
+   * En cas d'échec, erreur.refusee vaut true si le serveur a répondu par un refus
+   * explicite : il valide tout avant d'écrire, donc rien n'a été modifié. Sinon
+   * (coupure réseau, réponse illisible), on ne peut pas savoir si l'import a eu lieu.
+   */
   function envoyerAvecProgression(url, corps, surProgression) {
     return new Promise((resoudre, rejeter) => {
       const xhr = new XMLHttpRequest();
@@ -219,11 +237,24 @@
         try {
           reponse = JSON.parse(xhr.responseText);
         } catch {
-          /* réponse non JSON : traitée plus bas */
+          // Un avertissement PHP peut précéder le JSON (serveur mal réglé) : on lit le message d'erreur final
+          const debut = xhr.responseText.lastIndexOf('{"erreur"');
+          try {
+            if (debut >= 0) reponse = JSON.parse(xhr.responseText.slice(debut));
+          } catch {
+            /* réponse illisible : traitée plus bas */
+          }
         }
-        if (xhr.status >= 200 && xhr.status < 300 && reponse) resoudre(reponse);
-        else if (reponse && reponse.erreur) rejeter(new Error(reponse.erreur));
-        else rejeter(new Error(`Le serveur a répondu avec une erreur (HTTP ${xhr.status}).`));
+        if (xhr.status >= 200 && xhr.status < 300 && reponse && typeof reponse.importees === 'number') {
+          resoudre(reponse);
+          return;
+        }
+        const erreur = new Error(
+          reponse && reponse.erreur ? reponse.erreur : `Le serveur a répondu de façon inattendue (HTTP ${xhr.status}).`
+        );
+        // Un refus explicite du serveur ({ erreur }) garantit que rien n'a été écrit
+        erreur.refusee = Boolean(reponse && reponse.erreur);
+        rejeter(erreur);
       });
       xhr.addEventListener('error', () => rejeter(new TypeError('Serveur injoignable')));
       xhr.send(corps);
@@ -236,6 +267,15 @@
     if (!fichier) return;
     cacherSuiviImport();
     statut(el.statutDonnees, '');
+
+    if (fichier.size > TAILLE_MAX_IMPORT) {
+      messageImport(
+        'ko',
+        'Import impossible',
+        `« ${fichier.name} » est trop volumineux (${enMo(fichier.size)}, maximum ${enMo(TAILLE_MAX_IMPORT)}).`
+      );
+      return;
+    }
 
     let donnees;
     try {
@@ -293,16 +333,24 @@
       const ignorees = k
         ? ` ${k} ${k > 1 ? 'parties ignorées car invalides ou en double' : 'partie ignorée car invalide ou en double'}.`
         : '';
+      const h = resultat.horsLimite || 0;
+      const limite = h
+        ? ` ${h} ${h > 1 ? 'parties les plus anciennes n\'ont pas été gardées' : 'partie la plus ancienne n\'a pas été gardée'} (1 000 parties au plus).`
+        : '';
       const pour = profil.prenom ? ` Bon retour, ${profil.prenom} !` : '';
       messageImport(
         'ok',
         'Import réussi',
-        `${n} ${n > 1 ? 'parties importées' : 'partie importée'} et profil restauré.${ignorees}${pour}`
+        `${n} ${n > 1 ? 'parties importées' : 'partie importée'} et profil restauré.${ignorees}${limite}${pour}`
       );
     } catch (erreur) {
       jauge.etape('Import interrompu');
       jauge.terminer('ko');
-      messageImport('ko', "L'import a échoué", `${messageErreur(erreur)} Tes données actuelles n'ont pas été modifiées.`);
+      const suite = erreur.refusee
+        ? ' Tes données actuelles n\'ont pas été modifiées.'
+        : ' Impossible de savoir si l\'import a été enregistré : recharge la page pour vérifier tes parties.';
+      messageImport('ko', "L'import a échoué", `${messageErreur(erreur)}${suite}`);
+      if (!erreur.refusee) afficherResume();
     } finally {
       el.btnImporter.classList.remove('occupe');
       el.fichierImport.disabled = false;

@@ -661,8 +661,8 @@ main { padding-block: 3.5rem 4rem; }
 
 .recap li {
   display: grid;
-  grid-template-columns: 4.4rem 1fr auto;
-  gap: 1rem;
+  grid-template-columns: 4.4rem minmax(0, 1fr) auto;
+  gap: 0.3rem 1rem;
   align-items: baseline;
   padding: 0.65rem 0;
   border-bottom: 1px solid var(--ligne);
@@ -682,6 +682,11 @@ main { padding-block: 3.5rem 4rem; }
 .recap .film { color: var(--clair); font-weight: 500; }
 .recap .annee { color: var(--doux); font-size: 0.95rem; text-align: right; }
 .recap .annee strong { color: var(--clair); }
+.recap .film, .recap .annee { overflow-wrap: anywhere; }
+
+/* Jeux 2, 3 et 4 : la correction est une phrase, elle passe sous le titre */
+.recap li.long { grid-template-columns: 4.4rem minmax(0, 1fr); }
+.recap li.long .annee { grid-column: 2; text-align: left; }
 
 /* ---------- Historique ---------- */
 
@@ -922,6 +927,7 @@ main { padding-block: 3.5rem 4rem; }
 .reglage .statut { margin: 0.8rem 0 0; min-height: 0; }
 .reglage .statut:empty { display: none; }
 #resume-donnees { margin: 0 0 0.9rem; }
+.note-donnees { margin: 0 0 0.6rem; color: var(--doux); max-width: 60ch; }
 
 /* Champs texte */
 .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; }

@@ -11,7 +11,11 @@
   const NOMS_JEUX = { 1: 'Jeu 1', 2: 'Jeu 2', 3: 'Jeu 3', 4: 'Jeu 4' };
 
   function rendreSeances(scores) {
-    const recentes = [...scores].sort((a, b) => new Date(b.date) - new Date(a.date));
+    // Plus récentes d'abord ; à la même seconde, la dernière enregistrée passe devant
+    const recentes = scores
+      .map((s, i) => ({ s, i }))
+      .sort((a, b) => new Date(b.s.date) - new Date(a.s.date) || b.i - a.i)
+      .map(({ s }) => s);
 
     return recentes
       .map((s) => {
@@ -72,7 +76,7 @@
     if (!scores.length) {
       zoneSeances.innerHTML = jeu
         ? '<p class="vide">Aucune partie pour ce jeu pour l\'instant.</p>'
-        : '<p class="vide">Aucune partie pour l\'instant. <a href="jeu1.html">Lance le jeu 1</a> pour remplir ton historique.</p>';
+        : '<p class="vide">Aucune partie pour l\'instant. <a href="index.html#titre-jeux">Choisis un jeu</a> pour remplir ton historique.</p>';
       return;
     }
     zoneSeances.innerHTML = rendreSeances(scores);

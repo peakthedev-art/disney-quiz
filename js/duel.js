@@ -81,7 +81,8 @@
       const epoquesPossibles = [...reserve.keys()].filter((e) => nbAnnees(reserve.get(e)) >= 2);
       if (!epoquesPossibles.length) break;
 
-      const films = reserve.get(auHasard(epoquesPossibles));
+      // Époque tirée selon son nombre de films restants : chaque film a la même chance
+      const films = reserve.get(auHasardPondere(epoquesPossibles, (e) => reserve.get(e).length));
       const [premier, second] = filmsAnneesDifferentes(films, 2);
 
       reserve.set(premier.epoque, films.filter((f) => f !== premier && f !== second));

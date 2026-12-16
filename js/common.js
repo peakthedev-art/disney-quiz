@@ -37,21 +37,40 @@ function appliquerTheme(theme) {
   }
 }
 
-// À chaque page, on aligne le thème sur data/profil.json (source de vérité).
+// À chaque page, on aligne le thème sur le profil enregistré (source de vérité).
 chargerProfil()
   .then((profil) => appliquerTheme(profil.theme))
   .catch(() => {});
+
+/* ---------- Clavier ---------- */
+
+// Une touche Entrée maintenue ne doit pas valider en rafale (réponse, « Suivant », etc.) :
+// on ignore ses répétitions automatiques sur toute la page.
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (e.repeat && e.key === 'Enter') e.preventDefault();
+  },
+  true
+);
 
 /* ---------- Accès aux données ---------- */
 
 async function lireJson(reponse, messageErreur) {
   if (!reponse.ok) {
-    throw new Error(`${messageErreur} (HTTP ${reponse.status}).`);
+    // L'API renvoie { erreur } avec un message lisible : on le montre tel quel
+    let detail = null;
+    try {
+      detail = (await reponse.json()).erreur;
+    } catch {
+      /* pas de JSON : message générique */
+    }
+    throw new Error(detail ? `${messageErreur} : ${detail}` : `${messageErreur} (HTTP ${reponse.status}).`);
   }
   try {
     return await reponse.json();
   } catch {
-    throw new Error(`${messageErreur} : réponse invalide. Lance le projet avec le serveur PHP (voir README).`);
+    throw new Error(`${messageErreur} : le serveur a renvoyé une réponse illisible.`);
   }
 }
 
@@ -90,6 +109,21 @@ function auHasard(tableau) {
   return tableau[Math.floor(Math.random() * tableau.length)];
 }
 
+/**
+ * Élément tiré au hasard, avec une probabilité proportionnelle à son poids.
+ * Sert à tirer les époques selon leur nombre de films : chaque film a alors
+ * la même chance de sortir, quelle que soit la taille de son époque.
+ */
+function auHasardPondere(tableau, poids) {
+  const poidsListe = tableau.map(poids);
+  let tirage = Math.random() * poidsListe.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < tableau.length; i++) {
+    tirage -= poidsListe[i];
+    if (tirage < 0) return tableau[i];
+  }
+  return tableau[tableau.length - 1];
+}
+
 /** Nombre d'années de sortie différentes dans une liste de films. */
 function nbAnnees(films) {
   return new Set(films.map((f) => f.AnneeDeSortie)).size;
@@ -97,8 +131,8 @@ function nbAnnees(films) {
 
 /**
  * Tire au hasard `nombre` films ayant tous une année de sortie différente :
- * on choisit d'abord des années distinctes, puis un film au hasard pour chacune
- * (une année avec beaucoup de films n'est donc pas favorisée).
+ * on choisit des années distinctes (chacune selon son nombre de films, pour que
+ * chaque film ait à peu près la même chance), puis un film au hasard dans chacune.
  * Renvoie null s'il n'y a pas assez d'années différentes.
  */
 function filmsAnneesDifferentes(films, nombre) {
@@ -108,9 +142,14 @@ function filmsAnneesDifferentes(films, nombre) {
     parAnnee.get(film.AnneeDeSortie).push(film);
   }
   if (parAnnee.size < nombre) return null;
-  return melanger([...parAnnee.keys()])
-    .slice(0, nombre)
-    .map((annee) => auHasard(parAnnee.get(annee)));
+  const restantes = [...parAnnee.keys()];
+  const choisis = [];
+  while (choisis.length < nombre) {
+    const annee = auHasardPondere(restantes, (a) => parAnnee.get(a).length);
+    restantes.splice(restantes.indexOf(annee), 1);
+    choisis.push(auHasard(parAnnee.get(annee)));
+  }
+  return melanger(choisis);
 }
 
 async function chargerScores() {
@@ -135,7 +174,7 @@ function messageErreur(erreur) {
     return 'La page est ouverte directement depuis un fichier. Lance le serveur PHP (php -S localhost:8000) puis ouvre http://localhost:8000.';
   }
   if (erreur instanceof TypeError) {
-    return 'Le serveur est injoignable. Vérifie que le serveur PHP est bien lancé.';
+    return 'Le serveur est injoignable. Vérifie ta connexion internet puis réessaie.';
   }
   return erreur && erreur.message ? erreur.message : 'Une erreur inattendue est survenue.';
 }
@@ -187,7 +226,11 @@ function noteSur20(partie) {
 }
 
 function calculerStats(scores) {
-  const parties = [...scores].sort((a, b) => new Date(a.date) - new Date(b.date));
+  // Ordre chronologique ; à la même seconde, on garde l'ordre d'enregistrement
+  const parties = scores
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => new Date(a.s.date) - new Date(b.s.date) || a.i - b.i)
+    .map(({ s }) => s);
   const n = parties.length;
   if (!n) {
     return { parties: 0, moyenne: null, meilleur: null, meilleurePartie: null, dernier: null, dernierePartie: null, reussite: null };
@@ -248,7 +291,7 @@ function rendreRecap(details, jeu) {
       }
 
       return `
-        <li class="${ok ? 'ok' : 'ko'}">
+        <li class="${ok ? 'ok' : 'ko'}${type === 1 ? '' : ' long'}">
           <span class="verdict">${ok ? 'Juste' : 'Faux'}</span>
           <span class="film">${echapper(d.film)}</span>
           <span class="annee">${info}</span>
