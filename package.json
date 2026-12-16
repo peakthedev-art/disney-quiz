@@ -1,0 +1,9 @@
+{
+  "name": "disney-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quiz Disney (HTML/CSS/JS + API PHP pour les scores)",
+  "scripts": {
+    "dev": "php -S localhost:8000"
+  }
+}
