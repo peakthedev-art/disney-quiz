@@ -941,5 +941,174 @@
                 "correct": true
             }
         ]
+    },
+    {
+        "id": "f725dcb50848",
+        "jeu": 3,
+        "date": "2026-12-16T09:25:28+00:00",
+        "score": 15,
+        "total": 20,
+        "details": [
+            {
+                "film": "Année 1950",
+                "reponse": 1950,
+                "bonneReponse": 1950,
+                "correct": true,
+                "choix": "Cendrillon",
+                "bonChoix": "Cendrillon"
+            },
+            {
+                "film": "Année 1999",
+                "reponse": 1999,
+                "bonneReponse": 1999,
+                "correct": true,
+                "choix": "Tarzan",
+                "bonChoix": "Tarzan"
+            },
+            {
+                "film": "Année 1959",
+                "reponse": 1959,
+                "bonneReponse": 1959,
+                "correct": true,
+                "choix": "La Belle au bois dormant",
+                "bonChoix": "La Belle au bois dormant"
+            },
+            {
+                "film": "Année 2004",
+                "reponse": 2022,
+                "bonneReponse": 2004,
+                "correct": false,
+                "choix": "Strange World",
+                "bonChoix": "La Ferme se rebelle"
+            },
+            {
+                "film": "Année 1998",
+                "reponse": 1998,
+                "bonneReponse": 1998,
+                "correct": true,
+                "choix": "Mulan",
+                "bonChoix": "Mulan"
+            },
+            {
+                "film": "Année 1967",
+                "reponse": 1967,
+                "bonneReponse": 1967,
+                "correct": true,
+                "choix": "Le Livre de la jungle",
+                "bonChoix": "Le Livre de la jungle"
+            },
+            {
+                "film": "Année 2019",
+                "reponse": 2010,
+                "bonneReponse": 2019,
+                "correct": false,
+                "choix": "Toy Story 3",
+                "bonChoix": "La Reine des neiges 2"
+            },
+            {
+                "film": "Année 1985",
+                "reponse": 1985,
+                "bonneReponse": 1985,
+                "correct": true,
+                "choix": "Taram et le Chaudron magique",
+                "bonChoix": "Taram et le Chaudron magique"
+            },
+            {
+                "film": "Année 1951",
+                "reponse": 1951,
+                "bonneReponse": 1951,
+                "correct": true,
+                "choix": "Alice au pays des merveilles",
+                "bonChoix": "Alice au pays des merveilles"
+            },
+            {
+                "film": "Année 2024",
+                "reponse": 2024,
+                "bonneReponse": 2024,
+                "correct": true,
+                "choix": "Vice-versa 2",
+                "bonChoix": "Vice-versa 2"
+            },
+            {
+                "film": "Année 2022",
+                "reponse": 1977,
+                "bonneReponse": 2022,
+                "correct": false,
+                "choix": "Les Aventures de Winnie l'ourson",
+                "bonChoix": "Strange World"
+            },
+            {
+                "film": "Année 1990",
+                "reponse": 1990,
+                "bonneReponse": 1990,
+                "correct": true,
+                "choix": "Bernard et Bianca au pays des kangourous",
+                "bonChoix": "Bernard et Bianca au pays des kangourous"
+            },
+            {
+                "film": "Année 2009",
+                "reponse": 2006,
+                "bonneReponse": 2009,
+                "correct": false,
+                "choix": "Cars",
+                "bonChoix": "Là-haut"
+            },
+            {
+                "film": "Année 1986",
+                "reponse": 1986,
+                "bonneReponse": 1986,
+                "correct": true,
+                "choix": "Basil, détective privé",
+                "bonChoix": "Basil, détective privé"
+            },
+            {
+                "film": "Année 1977",
+                "reponse": 1996,
+                "bonneReponse": 1977,
+                "correct": false,
+                "choix": "Le Bossu de Notre-Dame",
+                "bonChoix": "Les Aventures de Winnie l'ourson"
+            },
+            {
+                "film": "Année 2000",
+                "reponse": 2000,
+                "bonneReponse": 2000,
+                "correct": true,
+                "choix": "Dinosaure",
+                "bonChoix": "Dinosaure"
+            },
+            {
+                "film": "Année 2016",
+                "reponse": 2016,
+                "bonneReponse": 2016,
+                "correct": true,
+                "choix": "Le Monde de Dory",
+                "bonChoix": "Le Monde de Dory"
+            },
+            {
+                "film": "Année 2021",
+                "reponse": 2021,
+                "bonneReponse": 2021,
+                "correct": true,
+                "choix": "Raya et le Dernier Dragon",
+                "bonChoix": "Raya et le Dernier Dragon"
+            },
+            {
+                "film": "Année 2017",
+                "reponse": 2017,
+                "bonneReponse": 2017,
+                "correct": true,
+                "choix": "Coco",
+                "bonChoix": "Coco"
+            },
+            {
+                "film": "Année 2007",
+                "reponse": 2007,
+                "bonneReponse": 2007,
+                "correct": true,
+                "choix": "La Famille Robinson",
+                "bonChoix": "La Famille Robinson"
+            }
+        ]
     }
 ]
