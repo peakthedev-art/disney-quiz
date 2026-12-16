@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disney, quelle année ? Profil</title>
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="marque" href="index.html">Disney, quelle année ?</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="jeu1.html">Jeu 1</a>
+        <a href="jeu2.html">Jeu 2</a>
+        <a href="jeu3.html">Jeu 3</a>
+        <a href="jeu4.html">Jeu 4</a>
+        <a href="historique.html">Historique</a>
+        <a href="profil.html" aria-current="page">Profil</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container etroit">
+    <h1 id="titre-profil">Ton profil</h1>
+    <p class="chapo">Tes informations et tes réglages. Tout est enregistré dans data/profil.json, rien n'est obligatoire.</p>
+
+    <!-- Identité -->
+    <section class="panneau reglage" aria-labelledby="titre-identite">
+      <h2 id="titre-identite">Qui es-tu ?</h2>
+      <form id="form-identite" class="champs" novalidate>
+        <div class="champ">
+          <label for="prenom">Prénom <span class="facultatif">facultatif</span></label>
+          <input id="prenom" name="prenom" type="text" maxlength="40" autocomplete="given-name">
+        </div>
+        <div class="champ">
+          <label for="nom">Nom <span class="facultatif">facultatif</span></label>
+          <input id="nom" name="nom" type="text" maxlength="40" autocomplete="family-name">
+        </div>
+        <div class="reglage-actions">
+          <button id="btn-enregistrer" class="btn btn-primaire" type="submit" disabled>Enregistrer</button>
+          <p id="statut-identite" class="statut" role="status"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- Apparence -->
+    <section class="panneau reglage" aria-labelledby="titre-apparence">
+      <h2 id="titre-apparence">Apparence</h2>
+      <fieldset class="choix-theme">
+        <legend>Thème du site</legend>
+        <label class="option-theme">
+          <input type="radio" name="theme" value="nuit">
+          <span class="apercu apercu-nuit" aria-hidden="true"></span>
+          <span>Nuit</span>
+        </label>
+        <label class="option-theme">
+          <input type="radio" name="theme" value="jour">
+          <span class="apercu apercu-jour" aria-hidden="true"></span>
+          <span>Jour</span>
+        </label>
+      </fieldset>
+      <p id="statut-theme" class="statut" role="status"></p>
+    </section>
+
+    <!-- Données -->
+    <section class="panneau reglage" aria-labelledby="titre-donnees">
+      <h2 id="titre-donnees">Tes données</h2>
+      <p id="resume-donnees" class="statut">Chargement…</p>
+
+      <div class="ligne-reglage">
+        <div>
+          <h3>Exporter</h3>
+          <p>Télécharge ton profil et toutes tes parties dans un fichier JSON, pour les garder ou les transférer.</p>
+        </div>
+        <button id="btn-exporter" class="btn btn-fantome" type="button">Télécharger (.json)</button>
+      </div>
+
+      <div class="ligne-reglage">
+        <div>
+          <h3>Importer</h3>
+          <p>Recharge un fichier exporté. Il <strong>remplace</strong> ton profil et tes parties actuels.</p>
+        </div>
+        <label id="btn-importer" class="btn btn-fantome" for="fichier-import">Choisir un fichier</label>
+        <input id="fichier-import" class="visuellement-cache" type="file" accept="application/json,.json">
+
+        <!-- Progression de l'import, puis message de succès ou d'erreur -->
+        <div id="import-progres" class="import-progres" hidden>
+          <div class="import-progres-haut">
+            <span id="import-etape">Préparation…</span>
+            <span id="import-pourcent" class="import-pourcent">0 %</span>
+          </div>
+          <div id="import-jauge" class="progression" role="progressbar" aria-label="Progression de l'import" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="import-barre"></span>
+          </div>
+        </div>
+        <div id="import-message" class="message-import" role="alert" hidden>
+          <p id="import-message-titre" class="message-import-titre"></p>
+          <p id="import-message-texte"></p>
+        </div>
+      </div>
+
+      <div class="ligne-reglage zone-danger">
+        <div>
+          <h3>Réinitialiser</h3>
+          <p>Efface définitivement tes données. Pense à exporter avant si tu veux les garder.</p>
+        </div>
+        <div class="boutons-danger">
+          <button id="btn-effacer-parties" class="btn btn-danger" type="button">Effacer les parties</button>
+          <button id="btn-effacer-tout" class="btn btn-danger" type="button">Tout effacer</button>
+        </div>
+      </div>
+
+      <p id="statut-donnees" class="statut" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Le profil est enregistré dans data/profil.json, les scores dans data/scores.json.</p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/profil.js"></script>
+</body>
+</html>

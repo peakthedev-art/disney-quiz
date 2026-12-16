@@ -6,6 +6,41 @@
 
 const URL_FILMS = 'data/films.json';
 const URL_API_SCORES = 'api/scores.php';
+const URL_API_PROFIL = 'api/profil.php';
+const URL_API_DONNEES = 'api/donnees.php';
+
+/* ---------- Profil et thème ---------- */
+
+async function chargerProfil() {
+  const reponse = await fetch(URL_API_PROFIL, { cache: 'no-store' });
+  return lireJson(reponse, 'Impossible de lire le profil');
+}
+
+/** Enregistre les champs donnés ({ prenom, nom, theme }) et renvoie le profil complet. */
+async function enregistrerProfil(champs) {
+  const reponse = await fetch(URL_API_PROFIL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(champs),
+  });
+  return lireJson(reponse, "Impossible d'enregistrer le profil");
+}
+
+/** Applique le thème ("jour" ou "nuit") et le mémorise pour le prochain chargement (js/theme.js). */
+function appliquerTheme(theme) {
+  if (theme === 'jour') document.documentElement.dataset.theme = 'jour';
+  else delete document.documentElement.dataset.theme;
+  try {
+    localStorage.setItem('dq-theme', theme === 'jour' ? 'jour' : 'nuit');
+  } catch {
+    /* stockage indisponible : le thème sera relu depuis le profil */
+  }
+}
+
+// À chaque page, on aligne le thème sur data/profil.json (source de vérité).
+chargerProfil()
+  .then((profil) => appliquerTheme(profil.theme))
+  .catch(() => {});
 
 /* ---------- Accès aux données ---------- */
 

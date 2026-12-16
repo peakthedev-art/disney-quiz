@@ -29,23 +29,38 @@ disney-quiz/
 ├── jeu3.html           Jeu 3 : trouve le film le plus ancien
 ├── jeu4.html           Jeu 4 : trouve le film sorti une année donnée
 ├── historique.html     Toutes les parties, détail des réponses, films les plus ratés
+├── profil.html         Profil (prénom, nom), thème jour/nuit, export/import/réinitialisation
 ├── css/
 │   └── style.css       Style commun à toutes les pages
 ├── js/
-│   ├── common.js       Chargement des données, statistiques, rendu partagé
+│   ├── theme.js        Applique le thème jour/nuit avant l'affichage (chargé dans <head>)
+│   ├── common.js       Chargement des données, profil/thème, statistiques, rendu partagé
 │   ├── resultat.js     Écran de résultat partagé (note, anneau, récap, sauvegarde)
 │   ├── index.js        Logique de l'accueil
 │   ├── jeu1.js         Logique du jeu 1
 │   ├── regle-annees.js Réglette des années du jeu 1 (glisser, élan, clavier)
 │   ├── duel.js         Logique des jeux 2 et 3 (duels)
 │   ├── jeu4.js         Logique du jeu 4
-│   └── historique.js   Logique de l'historique
+│   ├── historique.js   Logique de l'historique
+│   └── profil.js       Logique de la page Profil
 ├── api/
-│   └── scores.php      GET : lire les scores, POST : ajouter une partie
+│   ├── commun.php      Fonctions partagées (lecture/écriture JSON verrouillée, validation)
+│   ├── scores.php      GET : lire les scores, POST : ajouter une partie
+│   ├── profil.php      GET : lire le profil, POST : modifier prénom, nom ou thème
+│   └── donnees.php     GET : export complet, POST : importer ou réinitialiser
 └── data/
     ├── films.json      Liste des films (nomDuFilm, AnneeDeSortie, epoque)
+    ├── profil.json     Profil { prenom, nom, theme } (tout est facultatif)
     └── scores.json     Parties enregistrées
 ```
+
+## Page Profil
+
+- **Prénom et nom** : facultatifs, enregistrés dans `data/profil.json`.
+- **Thème** : nuit (par défaut) ou jour. Le choix est enregistré dans le profil et appliqué à toutes les pages.
+- **Exporter** : télécharge un fichier `disney-quiz-AAAA-MM-JJ.json` avec le profil et toutes les parties.
+- **Importer** : recharge un tel fichier. Il remplace le profil et les parties actuels ; les parties invalides ou en double sont ignorées.
+- **Réinitialiser** : efface les parties seules, ou tout (profil + parties). Une confirmation est demandée.
 
 ## Règles du jeu 1
 
