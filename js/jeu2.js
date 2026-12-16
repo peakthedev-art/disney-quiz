@@ -1,0 +1,201 @@
+'use strict';
+
+/* ==========================================================================
+   Jeu 2 : trouve le film le plus récent
+   - 20 duels de deux films tirés dans data/films.json
+   - les deux films d'un duel ont TOUJOURS une année de sortie différente
+   - 1 point si on clique sur le plus récent, 0 sinon
+   - note finale sur 20, affichée et enregistrée par js/resultat.js
+   ========================================================================== */
+
+(() => {
+  const NB_DUELS = 20;
+
+  const $ = (sel) => document.querySelector(sel);
+
+  const ecrans = {
+    intro: $('#ecran-intro'),
+    quiz: $('#ecran-quiz'),
+    fin: $('#ecran-fin'),
+  };
+
+  const cartes = [$('#carte-0'), $('#carte-1')].map((bouton) => ({
+    bouton,
+    titre: bouton.querySelector('.carte-titre'),
+    annee: bouton.querySelector('.carte-annee'),
+    badge: bouton.querySelector('.carte-badge'),
+  }));
+
+  const el = {
+    introStatut: $('#intro-statut'),
+    btnCommencer: $('#btn-commencer'),
+    compteur: $('#compteur'),
+    points: $('#points-courants'),
+    progression: $('#progression'),
+    barre: $('#barre'),
+    feedback: $('#feedback'),
+    feedbackTexte: $('#feedback-texte'),
+    btnSuivant: $('#btn-suivant'),
+  };
+
+  const resultat = initialiserResultat();
+
+  let films = [];
+  let duels = [];
+  let index = 0;
+  let points = 0;
+  let details = [];
+  let repondu = false;
+
+  /* ---------- Navigation entre écrans ---------- */
+
+  function afficherEcran(nom) {
+    Object.entries(ecrans).forEach(([cle, section]) => {
+      section.hidden = cle !== nom;
+    });
+    window.scrollTo({ top: 0 });
+  }
+
+  /* ---------- Préparation des duels ---------- */
+
+  /**
+   * Mélange la liste, puis associe les films deux par deux.
+   * Un film n'est utilisé qu'une fois par partie, et deux films de même année
+   * ne sont jamais associés (on prend le premier film restant d'une année différente).
+   */
+  function creerDuels(liste) {
+    const reserve = melanger(liste);
+    const resultatDuels = [];
+
+    while (resultatDuels.length < NB_DUELS && reserve.length >= 2) {
+      const premier = reserve.shift();
+      const i = reserve.findIndex((f) => f.AnneeDeSortie !== premier.AnneeDeSortie);
+      if (i === -1) continue; // aucun adversaire possible pour ce film, on l'écarte
+      const second = reserve.splice(i, 1)[0];
+      resultatDuels.push(melanger([premier, second])); // ordre gauche/droite aléatoire
+    }
+    return resultatDuels;
+  }
+
+  async function init() {
+    try {
+      films = await chargerFilms();
+      const annees = new Set(films.map((f) => f.AnneeDeSortie));
+      if (annees.size < 2) {
+        throw new Error('Il faut au moins deux films avec des années différentes dans films.json.');
+      }
+      el.introStatut.textContent = `${films.length} films dans la liste. Prêt ?`;
+      el.btnCommencer.disabled = false;
+    } catch (erreur) {
+      el.introStatut.textContent = messageErreur(erreur);
+      el.introStatut.classList.add('statut-erreur');
+    }
+  }
+
+  function demarrer() {
+    duels = creerDuels(films);
+    index = 0;
+    points = 0;
+    details = [];
+
+    el.points.textContent = '0';
+    el.progression.setAttribute('aria-valuemax', String(duels.length));
+    afficherEcran('quiz');
+    afficherDuel();
+  }
+
+  /* ---------- Un duel ---------- */
+
+  function afficherDuel() {
+    const duel = duels[index];
+    repondu = false;
+
+    el.compteur.textContent = `Duel ${index + 1} sur ${duels.length}`;
+    el.barre.style.width = `${(index / duels.length) * 100}%`;
+    el.progression.setAttribute('aria-valuenow', String(index));
+
+    cartes.forEach((carte, i) => {
+      carte.titre.textContent = duel[i].nomDuFilm;
+      carte.annee.hidden = true;
+      carte.badge.hidden = true;
+      carte.bouton.classList.remove('juste', 'faux', 'neutre');
+      carte.bouton.removeAttribute('aria-disabled');
+    });
+
+    el.feedback.hidden = true;
+    el.feedback.classList.remove('ok', 'ko');
+    cartes[0].bouton.focus();
+  }
+
+  function choisir(i) {
+    if (repondu) return;
+    repondu = true;
+
+    const duel = duels[index];
+    const choisi = duel[i];
+    const autre = duel[1 - i];
+    const juste = choisi.AnneeDeSortie > autre.AnneeDeSortie;
+    const recent = juste ? choisi : autre;
+    const indexRecent = juste ? i : 1 - i;
+
+    if (juste) points++;
+    details.push({
+      film: `${duel[0].nomDuFilm} ou ${duel[1].nomDuFilm}`,
+      reponse: choisi.AnneeDeSortie,
+      bonneReponse: recent.AnneeDeSortie,
+      correct: juste,
+      choix: choisi.nomDuFilm,
+      bonChoix: recent.nomDuFilm,
+    });
+
+    // On révèle l'année des deux films
+    cartes.forEach((carte, j) => {
+      carte.annee.textContent = String(duel[j].AnneeDeSortie);
+      carte.annee.hidden = false;
+      carte.bouton.setAttribute('aria-disabled', 'true');
+
+      if (j === indexRecent) {
+        carte.bouton.classList.add('juste');
+        carte.badge.textContent = 'Le plus récent';
+        carte.badge.hidden = false;
+      } else if (j === i) {
+        carte.bouton.classList.add('faux');
+        carte.badge.textContent = 'Ton choix';
+        carte.badge.hidden = false;
+      } else {
+        carte.bouton.classList.add('neutre');
+      }
+    });
+
+    el.points.textContent = String(points);
+    el.barre.style.width = `${((index + 1) / duels.length) * 100}%`;
+
+    el.feedbackTexte.textContent = juste
+      ? `Bien vu. ${recent.nomDuFilm} (${recent.AnneeDeSortie}) est sorti après ${autre.nomDuFilm} (${autre.AnneeDeSortie}). +1 point.`
+      : `Raté. ${recent.nomDuFilm} (${recent.AnneeDeSortie}) est sorti après ${choisi.nomDuFilm} (${choisi.AnneeDeSortie}).`;
+
+    el.feedback.classList.add(juste ? 'ok' : 'ko');
+    el.btnSuivant.textContent = index === duels.length - 1 ? 'Voir mon résultat' : 'Duel suivant';
+    el.feedback.hidden = false;
+    el.btnSuivant.focus();
+  }
+
+  function suivant() {
+    index++;
+    if (index >= duels.length) {
+      afficherEcran('fin');
+      resultat.afficher({ jeu: 2, score: points, total: duels.length, details });
+    } else {
+      afficherDuel();
+    }
+  }
+
+  /* ---------- Événements ---------- */
+
+  el.btnCommencer.addEventListener('click', demarrer);
+  cartes.forEach((carte, i) => carte.bouton.addEventListener('click', () => choisir(i)));
+  el.btnSuivant.addEventListener('click', suivant);
+  resultat.surRejouer(demarrer);
+
+  init();
+})();

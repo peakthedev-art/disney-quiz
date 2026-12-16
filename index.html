@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disney, quelle année ? Accueil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="marque" href="index.html">Disney, quelle année ?</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html" aria-current="page">Accueil</a>
+        <a href="jeu1.html">Jeu 1</a>
+        <a href="jeu2.html">Jeu 2</a>
+        <a href="jeu3.html">Jeu 3</a>
+        <a href="historique.html">Historique</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Tu connais vraiment tes classiques Disney ?</h1>
+        <p class="chapo">Devine l'année de sortie de 20 films tirés au hasard. Chaque partie est notée sur 20 et gardée dans ton carnet.</p>
+        <div class="actions">
+          <a class="btn btn-primaire" href="jeu1.html">Jouer au jeu 1</a>
+          <a class="btn btn-fantome" href="historique.html">Voir l'historique</a>
+        </div>
+      </div>
+
+      <aside class="ticket" id="ticket" aria-live="polite">
+        <p class="ticket-titre">Chargement…</p>
+        <p class="ticket-note"><span>–</span></p>
+        <p class="ticket-pied">&nbsp;</p>
+      </aside>
+    </section>
+
+    <section class="bloc" aria-labelledby="titre-carnet">
+      <h2 id="titre-carnet">Ton carnet</h2>
+      <div id="carnet">
+        <p class="vide">Chargement de tes scores…</p>
+      </div>
+    </section>
+
+    <section class="bloc" aria-labelledby="titre-jeux">
+      <h2 id="titre-jeux">Les jeux</h2>
+      <div class="jeux">
+        <a class="jeu jeu-actif" href="jeu1.html">
+          <h3>Jeu 1 : devine l'année</h3>
+          <p>Un film s'affiche, tu tapes son année de sortie. 20 films par partie, 1 point par bonne réponse.</p>
+          <span class="jeu-cta">Jouer maintenant</span>
+        </a>
+        <a class="jeu jeu-actif" href="jeu2.html">
+          <h3>Jeu 2 : le plus récent</h3>
+          <p>Deux films face à face, trouve celui qui est sorti en dernier. 20 duels par partie, 1 point par bonne réponse.</p>
+          <span class="jeu-cta">Jouer maintenant</span>
+        </a>
+        <a class="jeu jeu-actif" href="jeu3.html">
+          <h3>Jeu 3 : le bon film</h3>
+          <p>Une année s'affiche, trouve parmi 3 films celui qui est sorti cette année-là. 20 questions par partie.</p>
+          <span class="jeu-cta">Jouer maintenant</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Disney, quelle année ? Un projet de quiz sur les sorties des films Disney et Pixar.</p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

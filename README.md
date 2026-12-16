@@ -1,0 +1,69 @@
+# Disney, quelle année ?
+
+Quiz pour tester ses connaissances sur les années de sortie des films Disney et Pixar.
+
+## Lancer le projet
+
+Il faut PHP 8 ou plus (pour écrire les scores dans `data/scores.json`).
+
+```bash
+cd disney-quiz
+php -S localhost:8000
+```
+
+Puis ouvre http://localhost:8000 dans ton navigateur.
+
+Ouvrir `index.html` directement en double-clic ne fonctionne pas : le navigateur bloque la lecture des fichiers JSON et il n'y a plus de PHP pour sauvegarder.
+
+## Structure
+
+```
+disney-quiz/
+├── index.html          Accueil : ticket de la meilleure note, chiffres, histogramme, liste des jeux
+├── jeu1.html           Jeu 1 : devine l'année de sortie
+├── jeu2.html           Jeu 2 : trouve le film le plus récent
+├── jeu3.html           Jeu 3 : trouve le film sorti une année donnée
+├── historique.html     Toutes les parties, détail des réponses, films les plus ratés
+├── css/
+│   └── style.css       Style commun à toutes les pages
+├── js/
+│   ├── common.js       Chargement des données, statistiques, rendu partagé
+│   ├── resultat.js     Écran de résultat partagé (note, anneau, récap, sauvegarde)
+│   ├── index.js        Logique de l'accueil
+│   ├── jeu1.js         Logique du jeu 1
+│   ├── jeu2.js         Logique du jeu 2
+│   ├── jeu3.js         Logique du jeu 3
+│   └── historique.js   Logique de l'historique
+├── api/
+│   └── scores.php      GET : lire les scores, POST : ajouter une partie
+└── data/
+    ├── films.json      Liste des films (nomDuFilm, AnneeDeSortie)
+    └── scores.json     Parties enregistrées
+```
+
+## Règles du jeu 1
+
+- 20 films sont tirés au hasard dans `films.json`, dans un ordre aléatoire.
+- Tu tapes l'année de sortie. Année exacte : 1 point, sinon 0.
+- La note finale est sur 20 et la partie est enregistrée dans `data/scores.json`.
+
+## Règles du jeu 2
+
+- 20 duels de deux films tirés dans `films.json`. Un film n'apparaît qu'une fois par partie.
+- Les deux films d'un duel ont toujours une année de sortie différente.
+- Tu cliques sur le film le plus récent : 1 point si c'est le bon, sinon 0. Les deux années sont révélées après chaque réponse.
+- Note finale sur 20, enregistrée dans `data/scores.json` avec `jeu: 2`.
+
+## Règles du jeu 3
+
+- Une année s'affiche (par exemple 2007) avec trois films proposés. Un seul est sorti cette année-là, les deux autres ont une autre année.
+- Tu cliques sur le bon film : 1 point, sinon 0. Les années des trois films sont révélées après chaque réponse.
+- 20 questions par partie, avec une année différente à chaque question. Note sur 20 enregistrée avec `jeu: 3`.
+
+## Ajouter des films
+
+Ajoute un objet dans `data/films.json` :
+
+```json
+{ "nomDuFilm": "Titre du film", "AnneeDeSortie": 2001 }
+```

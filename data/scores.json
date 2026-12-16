@@ -1,0 +1,945 @@
+[
+    {
+        "id": "bbd8af8e5609",
+        "jeu": 1,
+        "date": "2026-11-06T09:31:51+00:00",
+        "score": 17,
+        "total": 20,
+        "details": [
+            {
+                "film": "Fantasia",
+                "reponse": 1940,
+                "bonneReponse": 1940,
+                "correct": true
+            },
+            {
+                "film": "La Belle et la Bête",
+                "reponse": 1991,
+                "bonneReponse": 1991,
+                "correct": true
+            },
+            {
+                "film": "Basil, détective privé",
+                "reponse": 1986,
+                "bonneReponse": 1986,
+                "correct": true
+            },
+            {
+                "film": "Les 101 Dalmatiens",
+                "reponse": 1961,
+                "bonneReponse": 1961,
+                "correct": true
+            },
+            {
+                "film": "La Famille Robinson",
+                "reponse": 2007,
+                "bonneReponse": 2007,
+                "correct": true
+            },
+            {
+                "film": "Cars 3",
+                "reponse": 2017,
+                "bonneReponse": 2017,
+                "correct": true
+            },
+            {
+                "film": "Le Bossu de Notre-Dame",
+                "reponse": 1996,
+                "bonneReponse": 1996,
+                "correct": true
+            },
+            {
+                "film": "Cendrillon",
+                "reponse": 1959,
+                "bonneReponse": 1950,
+                "correct": false
+            },
+            {
+                "film": "Zootopie",
+                "reponse": 2016,
+                "bonneReponse": 2016,
+                "correct": true
+            },
+            {
+                "film": "La Princesse et la Grenouille",
+                "reponse": 2009,
+                "bonneReponse": 2009,
+                "correct": true
+            },
+            {
+                "film": "Atlantide, l'empire perdu",
+                "reponse": 2001,
+                "bonneReponse": 2001,
+                "correct": true
+            },
+            {
+                "film": "La Belle et le Clochard",
+                "reponse": 1980,
+                "bonneReponse": 1955,
+                "correct": false
+            },
+            {
+                "film": "Blanche-Neige et les Sept Nains",
+                "reponse": 1937,
+                "bonneReponse": 1937,
+                "correct": true
+            },
+            {
+                "film": "Monstres Academy",
+                "reponse": 2013,
+                "bonneReponse": 2013,
+                "correct": true
+            },
+            {
+                "film": "Kuzco, l'empereur mégalo",
+                "reponse": 2000,
+                "bonneReponse": 2000,
+                "correct": true
+            },
+            {
+                "film": "Vice-versa 2",
+                "reponse": 2024,
+                "bonneReponse": 2024,
+                "correct": true
+            },
+            {
+                "film": "Alice au pays des merveilles",
+                "reponse": 1951,
+                "bonneReponse": 1951,
+                "correct": true
+            },
+            {
+                "film": "La Reine des neiges 2",
+                "reponse": 2018,
+                "bonneReponse": 2019,
+                "correct": false
+            },
+            {
+                "film": "Toy Story 4",
+                "reponse": 2019,
+                "bonneReponse": 2019,
+                "correct": true
+            },
+            {
+                "film": "Robin des Bois",
+                "reponse": 1973,
+                "bonneReponse": 1973,
+                "correct": true
+            }
+        ]
+    },
+    {
+        "id": "a0b123601b9b",
+        "jeu": 1,
+        "date": "2026-11-06T09:47:35+00:00",
+        "score": 15,
+        "total": 20,
+        "details": [
+            {
+                "film": "Peter Pan",
+                "reponse": 1953,
+                "bonneReponse": 1953,
+                "correct": true
+            },
+            {
+                "film": "Vaiana, la légende du bout du monde",
+                "reponse": 2016,
+                "bonneReponse": 2016,
+                "correct": true
+            },
+            {
+                "film": "Bernard et Bianca au pays des kangourous",
+                "reponse": 1990,
+                "bonneReponse": 1990,
+                "correct": true
+            },
+            {
+                "film": "1001 pattes",
+                "reponse": 1998,
+                "bonneReponse": 1998,
+                "correct": true
+            },
+            {
+                "film": "Wish, Asha et la bonne étoile",
+                "reponse": 2019,
+                "bonneReponse": 2023,
+                "correct": false
+            },
+            {
+                "film": "Élémentaire",
+                "reponse": 2021,
+                "bonneReponse": 2023,
+                "correct": false
+            },
+            {
+                "film": "Vice-versa",
+                "reponse": 2015,
+                "bonneReponse": 2015,
+                "correct": true
+            },
+            {
+                "film": "La Belle et le Clochard",
+                "reponse": 1955,
+                "bonneReponse": 1955,
+                "correct": true
+            },
+            {
+                "film": "Merlin l'Enchanteur",
+                "reponse": 1963,
+                "bonneReponse": 1963,
+                "correct": true
+            },
+            {
+                "film": "Les Indestructibles 2",
+                "reponse": 2018,
+                "bonneReponse": 2018,
+                "correct": true
+            },
+            {
+                "film": "Basil, détective privé",
+                "reponse": 1986,
+                "bonneReponse": 1986,
+                "correct": true
+            },
+            {
+                "film": "Dinosaure",
+                "reponse": 2000,
+                "bonneReponse": 2000,
+                "correct": true
+            },
+            {
+                "film": "Toy Story 4",
+                "reponse": 2018,
+                "bonneReponse": 2019,
+                "correct": false
+            },
+            {
+                "film": "Rebelle",
+                "reponse": 2007,
+                "bonneReponse": 2012,
+                "correct": false
+            },
+            {
+                "film": "Encanto, la fantastique famille Madrigal",
+                "reponse": 2022,
+                "bonneReponse": 2021,
+                "correct": false
+            },
+            {
+                "film": "Frère des ours",
+                "reponse": 2003,
+                "bonneReponse": 2003,
+                "correct": true
+            },
+            {
+                "film": "Les Mondes de Ralph 2.0",
+                "reponse": 2018,
+                "bonneReponse": 2018,
+                "correct": true
+            },
+            {
+                "film": "Là-haut",
+                "reponse": 2009,
+                "bonneReponse": 2009,
+                "correct": true
+            },
+            {
+                "film": "Cars",
+                "reponse": 2006,
+                "bonneReponse": 2006,
+                "correct": true
+            },
+            {
+                "film": "Toy Story",
+                "reponse": 1995,
+                "bonneReponse": 1995,
+                "correct": true
+            }
+        ]
+    },
+    {
+        "id": "26969bae2a43",
+        "jeu": 2,
+        "date": "2026-11-06T09:49:01+00:00",
+        "score": 18,
+        "total": 20,
+        "details": [
+            {
+                "film": "La Reine des neiges 2 ou La Petite Sirène",
+                "reponse": 2019,
+                "bonneReponse": 2019,
+                "correct": true,
+                "choix": "La Reine des neiges 2",
+                "bonChoix": "La Reine des neiges 2"
+            },
+            {
+                "film": "Cendrillon ou Coco",
+                "reponse": 2017,
+                "bonneReponse": 2017,
+                "correct": true,
+                "choix": "Coco",
+                "bonChoix": "Coco"
+            },
+            {
+                "film": "Buzz l'Éclair ou Zootopie",
+                "reponse": 2022,
+                "bonneReponse": 2022,
+                "correct": true,
+                "choix": "Buzz l'Éclair",
+                "bonChoix": "Buzz l'Éclair"
+            },
+            {
+                "film": "Oliver et Compagnie ou Le Voyage d'Arlo",
+                "reponse": 2015,
+                "bonneReponse": 2015,
+                "correct": true,
+                "choix": "Le Voyage d'Arlo",
+                "bonChoix": "Le Voyage d'Arlo"
+            },
+            {
+                "film": "Soul ou Vice-versa 2",
+                "reponse": 2024,
+                "bonneReponse": 2024,
+                "correct": true,
+                "choix": "Vice-versa 2",
+                "bonChoix": "Vice-versa 2"
+            },
+            {
+                "film": "Toy Story 4 ou Pocahontas",
+                "reponse": 2019,
+                "bonneReponse": 2019,
+                "correct": true,
+                "choix": "Toy Story 4",
+                "bonChoix": "Toy Story 4"
+            },
+            {
+                "film": "Wish, Asha et la bonne étoile ou Dumbo",
+                "reponse": 2023,
+                "bonneReponse": 2023,
+                "correct": true,
+                "choix": "Wish, Asha et la bonne étoile",
+                "bonChoix": "Wish, Asha et la bonne étoile"
+            },
+            {
+                "film": "Le Monde de Nemo ou Alice au pays des merveilles",
+                "reponse": 2003,
+                "bonneReponse": 2003,
+                "correct": true,
+                "choix": "Le Monde de Nemo",
+                "bonChoix": "Le Monde de Nemo"
+            },
+            {
+                "film": "Volt, star malgré lui ou Le Bossu de Notre-Dame",
+                "reponse": 2008,
+                "bonneReponse": 2008,
+                "correct": true,
+                "choix": "Volt, star malgré lui",
+                "bonChoix": "Volt, star malgré lui"
+            },
+            {
+                "film": "Merlin l'Enchanteur ou Hercule",
+                "reponse": 1997,
+                "bonneReponse": 1997,
+                "correct": true,
+                "choix": "Hercule",
+                "bonChoix": "Hercule"
+            },
+            {
+                "film": "Cars 2 ou Kuzco, l'empereur mégalo",
+                "reponse": 2011,
+                "bonneReponse": 2011,
+                "correct": true,
+                "choix": "Cars 2",
+                "bonChoix": "Cars 2"
+            },
+            {
+                "film": "Lilo & Stitch ou Les Aventures de Winnie l'ourson",
+                "reponse": 1977,
+                "bonneReponse": 2002,
+                "correct": false,
+                "choix": "Les Aventures de Winnie l'ourson",
+                "bonChoix": "Lilo & Stitch"
+            },
+            {
+                "film": "Les Mondes de Ralph 2.0 ou Le Livre de la jungle",
+                "reponse": 2018,
+                "bonneReponse": 2018,
+                "correct": true,
+                "choix": "Les Mondes de Ralph 2.0",
+                "bonChoix": "Les Mondes de Ralph 2.0"
+            },
+            {
+                "film": "WALL-E ou Bambi",
+                "reponse": 2008,
+                "bonneReponse": 2008,
+                "correct": true,
+                "choix": "WALL-E",
+                "bonChoix": "WALL-E"
+            },
+            {
+                "film": "Le Roi lion ou Chicken Little",
+                "reponse": 1994,
+                "bonneReponse": 2005,
+                "correct": false,
+                "choix": "Le Roi lion",
+                "bonChoix": "Chicken Little"
+            },
+            {
+                "film": "Taram et le Chaudron magique ou Toy Story",
+                "reponse": 1995,
+                "bonneReponse": 1995,
+                "correct": true,
+                "choix": "Toy Story",
+                "bonChoix": "Toy Story"
+            },
+            {
+                "film": "La Princesse et la Grenouille ou Ratatouille",
+                "reponse": 2009,
+                "bonneReponse": 2009,
+                "correct": true,
+                "choix": "La Princesse et la Grenouille",
+                "bonChoix": "La Princesse et la Grenouille"
+            },
+            {
+                "film": "Peter Pan ou Là-haut",
+                "reponse": 2009,
+                "bonneReponse": 2009,
+                "correct": true,
+                "choix": "Là-haut",
+                "bonChoix": "Là-haut"
+            },
+            {
+                "film": "Raiponce ou Dinosaure",
+                "reponse": 2010,
+                "bonneReponse": 2010,
+                "correct": true,
+                "choix": "Raiponce",
+                "bonChoix": "Raiponce"
+            },
+            {
+                "film": "Mulan ou Basil, détective privé",
+                "reponse": 1998,
+                "bonneReponse": 1998,
+                "correct": true,
+                "choix": "Mulan",
+                "bonChoix": "Mulan"
+            }
+        ]
+    },
+    {
+        "id": "8ffc96069984",
+        "jeu": 1,
+        "date": "2026-11-06T09:51:13+00:00",
+        "score": 18,
+        "total": 20,
+        "details": [
+            {
+                "film": "Fantasia",
+                "reponse": 1940,
+                "bonneReponse": 1940,
+                "correct": true
+            },
+            {
+                "film": "Vaiana, la légende du bout du monde",
+                "reponse": 2016,
+                "bonneReponse": 2016,
+                "correct": true
+            },
+            {
+                "film": "La Planète au trésor",
+                "reponse": 2002,
+                "bonneReponse": 2002,
+                "correct": true
+            },
+            {
+                "film": "Wish, Asha et la bonne étoile",
+                "reponse": 2023,
+                "bonneReponse": 2023,
+                "correct": true
+            },
+            {
+                "film": "Strange World",
+                "reponse": 1986,
+                "bonneReponse": 2022,
+                "correct": false
+            },
+            {
+                "film": "La Reine des neiges 2",
+                "reponse": 2019,
+                "bonneReponse": 2019,
+                "correct": true
+            },
+            {
+                "film": "Buzz l'Éclair",
+                "reponse": 2022,
+                "bonneReponse": 2022,
+                "correct": true
+            },
+            {
+                "film": "Le Bossu de Notre-Dame",
+                "reponse": 1996,
+                "bonneReponse": 1996,
+                "correct": true
+            },
+            {
+                "film": "Toy Story 4",
+                "reponse": 2019,
+                "bonneReponse": 2019,
+                "correct": true
+            },
+            {
+                "film": "Rebelle",
+                "reponse": 2012,
+                "bonneReponse": 2012,
+                "correct": true
+            },
+            {
+                "film": "Les Mondes de Ralph",
+                "reponse": 2013,
+                "bonneReponse": 2012,
+                "correct": false
+            },
+            {
+                "film": "Taram et le Chaudron magique",
+                "reponse": 1985,
+                "bonneReponse": 1985,
+                "correct": true
+            },
+            {
+                "film": "Aladdin",
+                "reponse": 1992,
+                "bonneReponse": 1992,
+                "correct": true
+            },
+            {
+                "film": "Cars 2",
+                "reponse": 2011,
+                "bonneReponse": 2011,
+                "correct": true
+            },
+            {
+                "film": "Bambi",
+                "reponse": 1942,
+                "bonneReponse": 1942,
+                "correct": true
+            },
+            {
+                "film": "Atlantide, l'empire perdu",
+                "reponse": 2001,
+                "bonneReponse": 2001,
+                "correct": true
+            },
+            {
+                "film": "Les Nouveaux Héros",
+                "reponse": 2014,
+                "bonneReponse": 2014,
+                "correct": true
+            },
+            {
+                "film": "Pocahontas",
+                "reponse": 1995,
+                "bonneReponse": 1995,
+                "correct": true
+            },
+            {
+                "film": "Vaiana 2",
+                "reponse": 2024,
+                "bonneReponse": 2024,
+                "correct": true
+            },
+            {
+                "film": "Blanche-Neige et les Sept Nains",
+                "reponse": 1937,
+                "bonneReponse": 1937,
+                "correct": true
+            }
+        ]
+    },
+    {
+        "id": "34b4100ba4bc",
+        "jeu": 1,
+        "date": "2026-11-24T08:13:29+00:00",
+        "score": 11,
+        "total": 20,
+        "details": [
+            {
+                "film": "Cars",
+                "reponse": 2001,
+                "bonneReponse": 2006,
+                "correct": false
+            },
+            {
+                "film": "Élémentaire",
+                "reponse": 2023,
+                "bonneReponse": 2023,
+                "correct": true
+            },
+            {
+                "film": "Les Aventures de Winnie l'ourson",
+                "reponse": 1970,
+                "bonneReponse": 1977,
+                "correct": false
+            },
+            {
+                "film": "Zootopie 2",
+                "reponse": 2026,
+                "bonneReponse": 2025,
+                "correct": false
+            },
+            {
+                "film": "Rebelle",
+                "reponse": 2013,
+                "bonneReponse": 2012,
+                "correct": false
+            },
+            {
+                "film": "La Planète au trésor",
+                "reponse": 2002,
+                "bonneReponse": 2002,
+                "correct": true
+            },
+            {
+                "film": "Zootopie",
+                "reponse": 2016,
+                "bonneReponse": 2016,
+                "correct": true
+            },
+            {
+                "film": "Tarzan",
+                "reponse": 1999,
+                "bonneReponse": 1999,
+                "correct": true
+            },
+            {
+                "film": "Toy Story",
+                "reponse": 1995,
+                "bonneReponse": 1995,
+                "correct": true
+            },
+            {
+                "film": "Wish, Asha et la bonne étoile",
+                "reponse": 2021,
+                "bonneReponse": 2023,
+                "correct": false
+            },
+            {
+                "film": "Chicken Little",
+                "reponse": 2009,
+                "bonneReponse": 2005,
+                "correct": false
+            },
+            {
+                "film": "Le Roi lion",
+                "reponse": 1994,
+                "bonneReponse": 1994,
+                "correct": true
+            },
+            {
+                "film": "Pocahontas",
+                "reponse": 1995,
+                "bonneReponse": 1995,
+                "correct": true
+            },
+            {
+                "film": "Le Voyage d'Arlo",
+                "reponse": 2016,
+                "bonneReponse": 2015,
+                "correct": false
+            },
+            {
+                "film": "Hercule",
+                "reponse": 1997,
+                "bonneReponse": 1997,
+                "correct": true
+            },
+            {
+                "film": "Les Indestructibles 2",
+                "reponse": 2018,
+                "bonneReponse": 2018,
+                "correct": true
+            },
+            {
+                "film": "Les Mondes de Ralph 2.0",
+                "reponse": 2018,
+                "bonneReponse": 2018,
+                "correct": true
+            },
+            {
+                "film": "La Belle au bois dormant",
+                "reponse": 1975,
+                "bonneReponse": 1959,
+                "correct": false
+            },
+            {
+                "film": "Mufasa : Le Roi lion",
+                "reponse": 2024,
+                "bonneReponse": 2024,
+                "correct": true
+            },
+            {
+                "film": "Alerte rouge",
+                "reponse": 2023,
+                "bonneReponse": 2022,
+                "correct": false
+            }
+        ]
+    },
+    {
+        "id": "5500686d6e8d",
+        "jeu": 1,
+        "date": "2026-11-24T08:14:53+00:00",
+        "score": 12,
+        "total": 20,
+        "details": [
+            {
+                "film": "Le Monde de Nemo",
+                "reponse": 2003,
+                "bonneReponse": 2003,
+                "correct": true
+            },
+            {
+                "film": "Cars 2",
+                "reponse": 2011,
+                "bonneReponse": 2011,
+                "correct": true
+            },
+            {
+                "film": "Alice au pays des merveilles",
+                "reponse": 1957,
+                "bonneReponse": 1951,
+                "correct": false
+            },
+            {
+                "film": "Basil, détective privé",
+                "reponse": 1986,
+                "bonneReponse": 1986,
+                "correct": true
+            },
+            {
+                "film": "Les Mondes de Ralph",
+                "reponse": 2014,
+                "bonneReponse": 2012,
+                "correct": false
+            },
+            {
+                "film": "Monstres & Cie",
+                "reponse": 2001,
+                "bonneReponse": 2001,
+                "correct": true
+            },
+            {
+                "film": "La Famille Robinson",
+                "reponse": 2007,
+                "bonneReponse": 2007,
+                "correct": true
+            },
+            {
+                "film": "Élémentaire",
+                "reponse": 2023,
+                "bonneReponse": 2023,
+                "correct": true
+            },
+            {
+                "film": "Zootopie 2",
+                "reponse": 2025,
+                "bonneReponse": 2025,
+                "correct": true
+            },
+            {
+                "film": "Pinocchio",
+                "reponse": 1950,
+                "bonneReponse": 1940,
+                "correct": false
+            },
+            {
+                "film": "Peter Pan",
+                "reponse": 1953,
+                "bonneReponse": 1953,
+                "correct": true
+            },
+            {
+                "film": "1001 pattes",
+                "reponse": 1999,
+                "bonneReponse": 1998,
+                "correct": false
+            },
+            {
+                "film": "Zootopie",
+                "reponse": 2015,
+                "bonneReponse": 2016,
+                "correct": false
+            },
+            {
+                "film": "La Belle et la Bête",
+                "reponse": 1981,
+                "bonneReponse": 1991,
+                "correct": false
+            },
+            {
+                "film": "Toy Story 4",
+                "reponse": 2018,
+                "bonneReponse": 2019,
+                "correct": false
+            },
+            {
+                "film": "La Belle au bois dormant",
+                "reponse": 1959,
+                "bonneReponse": 1959,
+                "correct": true
+            },
+            {
+                "film": "Winnie l'ourson",
+                "reponse": 1977,
+                "bonneReponse": 2011,
+                "correct": false
+            },
+            {
+                "film": "Le Roi lion",
+                "reponse": 1994,
+                "bonneReponse": 1994,
+                "correct": true
+            },
+            {
+                "film": "Toy Story 3",
+                "reponse": 2010,
+                "bonneReponse": 2010,
+                "correct": true
+            },
+            {
+                "film": "Pocahontas",
+                "reponse": 1995,
+                "bonneReponse": 1995,
+                "correct": true
+            }
+        ]
+    },
+    {
+        "id": "d691587dceab",
+        "jeu": 1,
+        "date": "2026-11-24T08:16:10+00:00",
+        "score": 15,
+        "total": 20,
+        "details": [
+            {
+                "film": "La Reine des neiges",
+                "reponse": 2013,
+                "bonneReponse": 2013,
+                "correct": true
+            },
+            {
+                "film": "Les Nouveaux Héros",
+                "reponse": 2014,
+                "bonneReponse": 2014,
+                "correct": true
+            },
+            {
+                "film": "La Planète au trésor",
+                "reponse": 2002,
+                "bonneReponse": 2002,
+                "correct": true
+            },
+            {
+                "film": "Bernard et Bianca au pays des kangourous",
+                "reponse": 1990,
+                "bonneReponse": 1990,
+                "correct": true
+            },
+            {
+                "film": "La Reine des neiges 2",
+                "reponse": 2018,
+                "bonneReponse": 2019,
+                "correct": false
+            },
+            {
+                "film": "Buzz l'Éclair",
+                "reponse": 2021,
+                "bonneReponse": 2022,
+                "correct": false
+            },
+            {
+                "film": "Les Mondes de Ralph 2.0",
+                "reponse": 2018,
+                "bonneReponse": 2018,
+                "correct": true
+            },
+            {
+                "film": "Taram et le Chaudron magique",
+                "reponse": 1985,
+                "bonneReponse": 1985,
+                "correct": true
+            },
+            {
+                "film": "Robin des Bois",
+                "reponse": 1973,
+                "bonneReponse": 1973,
+                "correct": true
+            },
+            {
+                "film": "Là-haut",
+                "reponse": 2009,
+                "bonneReponse": 2009,
+                "correct": true
+            },
+            {
+                "film": "Le Livre de la jungle",
+                "reponse": 1967,
+                "bonneReponse": 1967,
+                "correct": true
+            },
+            {
+                "film": "Soul",
+                "reponse": 2020,
+                "bonneReponse": 2020,
+                "correct": true
+            },
+            {
+                "film": "Les Aventures de Bernard et Bianca",
+                "reponse": 1986,
+                "bonneReponse": 1977,
+                "correct": false
+            },
+            {
+                "film": "Lilo & Stitch",
+                "reponse": 2003,
+                "bonneReponse": 2002,
+                "correct": false
+            },
+            {
+                "film": "Le Monde de Nemo",
+                "reponse": 2003,
+                "bonneReponse": 2003,
+                "correct": true
+            },
+            {
+                "film": "La Princesse et la Grenouille",
+                "reponse": 2009,
+                "bonneReponse": 2009,
+                "correct": true
+            },
+            {
+                "film": "Les Indestructibles",
+                "reponse": 2014,
+                "bonneReponse": 2004,
+                "correct": false
+            },
+            {
+                "film": "Le Roi lion",
+                "reponse": 1994,
+                "bonneReponse": 1994,
+                "correct": true
+            },
+            {
+                "film": "Toy Story 3",
+                "reponse": 2010,
+                "bonneReponse": 2010,
+                "correct": true
+            },
+            {
+                "film": "Dumbo",
+                "reponse": 1941,
+                "bonneReponse": 1941,
+                "correct": true
+            }
+        ]
+    }
+]
