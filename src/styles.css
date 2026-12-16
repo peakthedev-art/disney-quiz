@@ -941,8 +941,6 @@ h1[tabindex='-1']:focus { outline: none; }
 .seance-vide { margin: 0 1.2rem 1.2rem; }
 .mode-import { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.6rem 0 0; padding: 0; border: 0; }
 .mode-import label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--texte); cursor: pointer; }
-#alerte-donnees { margin-bottom: 1.6rem; }
-#alerte-donnees .actions { margin-top: 1rem; }
 .note-donnees { margin: 0 0 0.6rem; color: var(--doux); max-width: 60ch; }
 
 /* Champs texte */

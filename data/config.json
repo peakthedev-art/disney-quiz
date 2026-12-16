@@ -1,7 +1,0 @@
-{
-  "application": "disney-quiz",
-  "versionExport": 1,
-  "nbQuestions": 20,
-  "maxParties": 1000,
-  "tailleMaxImport": 8388608
-}
