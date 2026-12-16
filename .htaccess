@@ -1,5 +1,8 @@
 # Disney, quelle année ? : règles pour un hébergement Apache (mod_rewrite et mod_headers).
-# Seuls les fichiers du site sont servis : pages HTML, css/, js/, data/films.json et les trois API.
+# Seuls les fichiers du site sont servis : pages HTML, css/, js/, data/films.json, data/config.json,
+# favicon.svg et les trois API.
+# À garder synchronisé avec : routeur.php (liste blanche du serveur de dev),
+# api/entetes.php (en-têtes de sécurité), .user.ini et package.json (réglages PHP).
 
 Options -Indexes
 DirectoryIndex index.html
@@ -17,9 +20,9 @@ ServerSignature Off
   RewriteCond %{REQUEST_URI} !^/?$
   RewriteCond %{REQUEST_URI} !^/[a-z0-9-]+\.html$
   RewriteCond %{REQUEST_URI} !^/(css|js)/[a-z0-9-]+\.(css|js)$
-  RewriteCond %{REQUEST_URI} !^/data/films\.json$
+  RewriteCond %{REQUEST_URI} !^/data/(films|config)\.json$
   RewriteCond %{REQUEST_URI} !^/api/(scores|profil|donnees)\.php$
-  RewriteCond %{REQUEST_URI} !^/favicon\.ico$
+  RewriteCond %{REQUEST_URI} !^/favicon\.svg$
   RewriteRule ^ - [R=404,L]
 </IfModule>
 
@@ -29,7 +32,7 @@ ServerSignature Off
 </FilesMatch>
 
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "same-origin"

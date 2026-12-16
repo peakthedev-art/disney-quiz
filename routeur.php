@@ -5,9 +5,10 @@ declare(strict_types=1);
  * Routeur du serveur de développement PHP (npm run dev) :
  *   php -S localhost:8000 routeur.php
  *
- * Ne sert QUE les fichiers du site : pages HTML, css/, js/, data/films.json et
- * les trois API. Tout le reste (.git, stockage/, README, package.json, api/commun.php…)
- * répond 404. En production sous Apache, .htaccess applique les mêmes règles.
+ * Ne sert QUE les fichiers du site : pages HTML, css/, js/, data/films.json,
+ * data/config.json, favicon.svg et les trois API. Tout le reste (.git, stockage/,
+ * README, package.json, api/commun.php…) répond 404.
+ * À garder identique à la liste blanche de .htaccess (production Apache).
  */
 
 require __DIR__ . '/api/entetes.php';
@@ -24,9 +25,6 @@ const TYPES = [
     'js' => 'text/javascript; charset=utf-8',
     'json' => 'application/json; charset=utf-8',
     'svg' => 'image/svg+xml',
-    'png' => 'image/png',
-    'ico' => 'image/x-icon',
-    'woff2' => 'font/woff2',
 ];
 
 if (in_array($chemin, API, true)) {
@@ -36,8 +34,7 @@ if (in_array($chemin, API, true)) {
 
 $autorise = preg_match('#^/[a-z0-9-]+\.html$#', $chemin)
     || preg_match('#^/(css|js)/[a-z0-9-]+\.(css|js)$#', $chemin)
-    || $chemin === '/data/films.json'
-    || $chemin === '/favicon.ico';
+    || in_array($chemin, ['/data/films.json', '/data/config.json', '/favicon.svg'], true);
 
 $fichier = __DIR__ . $chemin;
 envoyerEntetesSecurite();
@@ -51,7 +48,15 @@ if (!$autorise || !is_file($fichier)) {
 
 $extension = strtolower(pathinfo($fichier, PATHINFO_EXTENSION));
 header('Content-Type: ' . (TYPES[$extension] ?? 'application/octet-stream'));
+// no-cache : le navigateur garde le fichier mais revalide ; 304 s'il n'a pas changé
+$modifie = (int) filemtime($fichier);
 header('Cache-Control: no-cache');
+header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $modifie) . ' GMT');
+$depuis = strtotime((string) ($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? ''));
+if ($depuis !== false && $depuis >= $modifie) {
+    http_response_code(304);
+    return;
+}
 header('Content-Length: ' . filesize($fichier));
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
     readfile($fichier);

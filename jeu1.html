@@ -9,22 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <a class="marque" href="index.html">Disney, quelle année ?</a>
-      <nav class="nav" aria-label="Navigation principale">
-        <a href="index.html">Accueil</a>
-        <a href="jeu1.html" aria-current="page">Jeu 1</a>
-        <a href="jeu2.html">Jeu 2</a>
-        <a href="jeu3.html">Jeu 3</a>
-        <a href="jeu4.html">Jeu 4</a>
-        <a href="historique.html">Historique</a>
-        <a href="profil.html">Profil</a>
-      </nav>
-    </div>
-  </header>
+  <script src="js/entete.js"></script>
 
   <main class="container etroit">
 
@@ -74,38 +62,14 @@
       </div>
     </section>
 
-    <!-- Écran 3 : résultat -->
-    <section id="ecran-fin" class="panneau" hidden>
-      <h1>Séance terminée</h1>
-
-      <div class="fin-haut">
-        <div class="anneau">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="fond" cx="60" cy="60" r="52"></circle>
-            <circle class="progres" id="anneau-progres" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"></circle>
-          </svg>
-          <p class="anneau-note" aria-label="Note finale"><span id="note-finale">0</span><small id="note-total">/20</small></p>
-        </div>
-
-        <div class="fin-texte">
-          <p id="message-fin" class="message-fin"></p>
-          <p id="statut-sauvegarde" class="statut" role="status"></p>
-          <div class="actions">
-            <button id="btn-rejouer" class="btn btn-primaire" type="button">Rejouer</button>
-            <a class="btn btn-fantome" href="index.html">Retour à l'accueil</a>
-            <button id="btn-reessayer" class="btn btn-fantome" type="button" hidden>Réessayer l'enregistrement</button>
-          </div>
-        </div>
-      </div>
-
-      <h2>Ton récap</h2>
-      <ul id="recap" class="recap"></ul>
-    </section>
+    <!-- Écran 3 : résultat, construit par js/resultat.js -->
+    <section id="ecran-fin" class="panneau" hidden></section>
 
   </main>
 
   <script src="js/common.js"></script>
   <script src="js/resultat.js"></script>
+  <script src="js/partie.js"></script>
   <script src="js/regle-annees.js"></script>
   <script src="js/jeu1.js"></script>
 </body>

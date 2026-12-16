@@ -5,15 +5,17 @@
    - prénom et nom (facultatifs), enregistrés dans le fichier de données du joueur
    - thème jour / nuit, appliqué tout de suite et enregistré
    - export de toutes les données (profil + parties) en JSON
-   - import d'un export (remplace les données actuelles)
+   - import d'un export : ajouté aux parties actuelles, ou à leur place
    - réinitialisation : parties seules, ou tout
+   - si les données sont illisibles sur le serveur : un seul message, avec les
+     deux façons d'en sortir (importer une sauvegarde, repartir de zéro)
    ========================================================================== */
 
 (() => {
-  const $ = (sel) => document.querySelector(sel);
-
   const el = {
     titre: $('#titre-profil'),
+    alerte: $('#alerte-donnees'),
+    btnRepartir: $('#btn-repartir'),
     formIdentite: $('#form-identite'),
     prenom: $('#prenom'),
     nom: $('#nom'),
@@ -25,6 +27,7 @@
     btnExporter: $('#btn-exporter'),
     fichierImport: $('#fichier-import'),
     btnImporter: $('#btn-importer'),
+    tailleMaxImport: $('#taille-max-import'),
     importProgres: $('#import-progres'),
     importEtape: $('#import-etape'),
     importPourcent: $('#import-pourcent'),
@@ -38,20 +41,8 @@
     statutDonnees: $('#statut-donnees'),
   };
 
-  const TAILLE_MAX_IMPORT = 8 * 1024 * 1024; // même limite que le serveur (api/commun.php)
-
   let profil = { prenom: '', nom: '', theme: 'nuit' };
-
-  function enMo(octets) {
-    return `${formaterNombre(octets / 1024 / 1024)} Mo`;
-  }
-
-  /** Date du jour au format AAAA-MM-JJ, en heure locale. */
-  function dateDuJour() {
-    const d = new Date();
-    const deux = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
-  }
+  let config = null;
 
   /* ---------- Affichage ---------- */
 
@@ -60,8 +51,19 @@
     zone.classList.toggle('statut-erreur', erreur);
   }
 
-  function pluriel(n, mot) {
-    return `${n} ${mot}${n > 1 ? 's' : ''}`;
+  /**
+   * Erreur d'une action. Si les données sont illisibles, c'est l'alerte en haut de page
+   * qui l'explique (une seule fois) ; sinon le message s'affiche dans la zone de l'action.
+   */
+  function signalerErreur(zone, erreur) {
+    if (donneesIllisibles(erreur)) {
+      el.alerte.hidden = false;
+      // Seul un import en mode « remplacer » peut repartir d'une sauvegarde
+      document.querySelector('input[name="mode-import"][value="remplacer"]').checked = true;
+      statut(zone, '');
+      return;
+    }
+    statut(zone, messageErreur(erreur), true);
   }
 
   function afficherProfil() {
@@ -80,15 +82,24 @@
     el.btnEnregistrer.disabled = !modifie;
   }
 
-  async function afficherResume() {
+  function afficherResume(scores) {
+    el.resume.textContent = scores.length
+      ? `${pluriel(scores.length, 'partie enregistrée', 'parties enregistrées')}.`
+      : "Aucune partie enregistrée pour l'instant.";
+    el.resume.classList.remove('statut-erreur');
+  }
+
+  /** Recharge profil et parties en un seul appel. */
+  async function rafraichir() {
     try {
-      const scores = await chargerScores();
-      el.resume.textContent = scores.length
-        ? `${scores.length} ${scores.length > 1 ? 'parties enregistrées' : 'partie enregistrée'}.`
-        : 'Aucune partie enregistrée pour l\'instant.';
-      el.resume.classList.remove('statut-erreur');
+      const donnees = await chargerDonnees();
+      profil = donnees.profil;
+      appliquerTheme(profil.theme);
+      afficherProfil();
+      afficherResume(donnees.scores);
+      el.alerte.hidden = true;
     } catch (erreur) {
-      statut(el.resume, messageErreur(erreur), true);
+      signalerErreur(el.resume, erreur);
     }
   }
 
@@ -103,7 +114,7 @@
       afficherProfil();
       statut(el.statutIdentite, 'Profil enregistré.');
     } catch (erreur) {
-      statut(el.statutIdentite, messageErreur(erreur), true);
+      signalerErreur(el.statutIdentite, erreur);
       majBoutonEnregistrer();
     }
   }
@@ -121,7 +132,7 @@
       appliquerTheme(precedent);
       profil.theme = precedent;
       afficherProfil();
-      statut(el.statutTheme, messageErreur(erreur), true);
+      signalerErreur(el.statutTheme, erreur);
     }
   }
 
@@ -129,8 +140,7 @@
 
   async function exporter() {
     try {
-      const reponse = await fetch(URL_API_DONNEES, { cache: 'no-store' });
-      const donnees = await lireJson(reponse, "Impossible d'exporter les données");
+      const donnees = await chargerDonnees();
       const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
       const lien = document.createElement('a');
       lien.href = URL.createObjectURL(blob);
@@ -141,69 +151,20 @@
       setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
       statut(el.statutDonnees, `Export téléchargé : ${pluriel(donnees.scores.length, 'partie')} et ton profil.`);
     } catch (erreur) {
-      statut(el.statutDonnees, messageErreur(erreur), true);
+      signalerErreur(el.statutDonnees, erreur);
     }
   }
 
   /* ---------- Import ---------- */
 
-  /**
-   * Jauge d'import de 0 à 100 %. La valeur affichée rattrape la cible en douceur,
-   * pour que chaque étape reste lisible même quand le fichier est petit.
-   */
-  const jauge = (() => {
-    let affiche = 0;
-    let cible = 0;
-    let minuteur = null;
-    const enAttente = [];
-
-    function dessiner() {
-      const valeur = Math.round(affiche);
-      el.importBarre.style.width = `${valeur}%`;
-      el.importPourcent.textContent = `${valeur} %`;
-      el.importJauge.setAttribute('aria-valuenow', String(valeur));
-    }
-
-    function avancer() {
-      if (affiche < cible) {
-        affiche = Math.min(cible, affiche + Math.max(0.8, (cible - affiche) * 0.09));
-        dessiner();
-      }
-      // Libère les étapes qui attendaient que l'affichage atteigne leur valeur
-      for (let i = enAttente.length - 1; i >= 0; i--) {
-        if (affiche >= enAttente[i].valeur) enAttente.splice(i, 1)[0].resoudre();
-      }
-      if (affiche >= cible && !enAttente.length) {
-        clearInterval(minuteur);
-        minuteur = null;
-      }
-    }
-
-    return {
-      demarrer() {
-        affiche = 0;
-        cible = 0;
-        dessiner();
-        el.importProgres.classList.remove('ok', 'ko');
-        el.importProgres.hidden = false;
-      },
-      /** Fixe la cible ; renvoie une promesse résolue quand l'affichage l'atteint. */
-      vers(valeur) {
-        cible = Math.max(cible, Math.min(100, valeur));
-        if (!minuteur) minuteur = setInterval(avancer, 16);
-        return new Promise((resoudre) => enAttente.push({ valeur: cible, resoudre }));
-      },
-      etape(texte) {
-        el.importEtape.textContent = texte;
-      },
-      terminer(etat) {
-        clearInterval(minuteur);
-        minuteur = null;
-        enAttente.length = 0;
-        el.importProgres.classList.add(etat);
-      },
-    };
-  })();
+  /** Jauge d'import : elle suit l'envoi réel, puis attend la réponse du serveur. */
+  function jauge(pourcent, etape) {
+    const valeur = Math.round(pourcent);
+    el.importBarre.style.width = `${valeur}%`;
+    el.importPourcent.textContent = `${valeur} %`;
+    el.importJauge.setAttribute('aria-valuenow', String(valeur));
+    if (etape) el.importEtape.textContent = etape;
+  }
 
   function messageImport(etat, titre, texte) {
     el.importMessage.className = `message-import ${etat}`;
@@ -220,8 +181,8 @@
   /**
    * POST JSON avec suivi de l'envoi (fetch ne donne pas la progression de l'envoi).
    * En cas d'échec, erreur.refusee vaut true si le serveur a répondu par un refus
-   * explicite : il valide tout avant d'écrire, donc rien n'a été modifié. Sinon
-   * (coupure réseau, réponse illisible), on ne peut pas savoir si l'import a eu lieu.
+   * explicite { erreur } : il valide tout avant d'écrire, donc rien n'a été modifié.
+   * Sinon (coupure réseau, réponse illisible), on ne peut pas savoir si l'import a eu lieu.
    */
   function envoyerAvecProgression(url, corps, surProgression) {
     return new Promise((resoudre, rejeter) => {
@@ -231,19 +192,12 @@
       xhr.upload.addEventListener('progress', (e) => {
         if (e.lengthComputable) surProgression(e.loaded / e.total);
       });
-      xhr.upload.addEventListener('load', () => surProgression(1));
       xhr.addEventListener('load', () => {
         let reponse = null;
         try {
           reponse = JSON.parse(xhr.responseText);
         } catch {
-          // Un avertissement PHP peut précéder le JSON (serveur mal réglé) : on lit le message d'erreur final
-          const debut = xhr.responseText.lastIndexOf('{"erreur"');
-          try {
-            if (debut >= 0) reponse = JSON.parse(xhr.responseText.slice(debut));
-          } catch {
-            /* réponse illisible : traitée plus bas */
-          }
+          /* réponse illisible : traitée plus bas */
         }
         if (xhr.status >= 200 && xhr.status < 300 && reponse && typeof reponse.importees === 'number') {
           resoudre(reponse);
@@ -252,13 +206,32 @@
         const erreur = new Error(
           reponse && reponse.erreur ? reponse.erreur : `Le serveur a répondu de façon inattendue (HTTP ${xhr.status}).`
         );
-        // Un refus explicite du serveur ({ erreur }) garantit que rien n'a été écrit
         erreur.refusee = Boolean(reponse && reponse.erreur);
+        erreur.code = reponse && reponse.code ? reponse.code : null;
         rejeter(erreur);
       });
       xhr.addEventListener('error', () => rejeter(new TypeError('Serveur injoignable')));
       xhr.send(corps);
     });
+  }
+
+  function bilanImport(r) {
+    const phrases = [
+      r.mode === 'ajouter'
+        ? `${pluriel(r.importees, 'partie ajoutée', 'parties ajoutées')}, tu en as maintenant ${r.total}.`
+        : `${pluriel(r.importees, 'partie importée', 'parties importées')}.`,
+    ];
+    if (r.dejaPresentes) phrases.push(`${pluriel(r.dejaPresentes, 'partie était', 'parties étaient')} déjà là.`);
+    if (r.ignorees) {
+      phrases.push(`${pluriel(r.ignorees, 'partie ignorée car invalide ou en double', 'parties ignorées car invalides ou en double')}.`);
+    }
+    if (r.horsLimite) {
+      const anciennes = pluriel(r.horsLimite, "ancienne partie n'a pas été gardée", "anciennes parties n'ont pas été gardées");
+      phrases.push(`${anciennes} (${config.maxParties.toLocaleString('fr-FR')} au plus).`);
+    }
+    if (r.profilModifie) phrases.push('Ton profil a été mis à jour.');
+    if (r.profil.prenom) phrases.push(`Bon retour, ${r.profil.prenom} !`);
+    return phrases.join(' ');
   }
 
   async function importer() {
@@ -268,11 +241,11 @@
     cacherSuiviImport();
     statut(el.statutDonnees, '');
 
-    if (fichier.size > TAILLE_MAX_IMPORT) {
+    if (fichier.size > config.tailleMaxImport) {
       messageImport(
         'ko',
         'Import impossible',
-        `« ${fichier.name} » est trop volumineux (${enMo(fichier.size)}, maximum ${enMo(TAILLE_MAX_IMPORT)}).`
+        `« ${fichier.name} » est trop volumineux (${enMo(fichier.size)}, maximum ${enMo(config.tailleMaxImport)}).`
       );
       return;
     }
@@ -284,73 +257,45 @@
       messageImport('ko', 'Import impossible', `« ${fichier.name} » n'est pas un fichier JSON valide.`);
       return;
     }
-
-    if (!donnees || donnees.application !== 'disney-quiz' || !Array.isArray(donnees.scores)) {
+    if (!donnees || donnees.application !== config.application || !Array.isArray(donnees.scores)) {
       messageImport('ko', 'Import impossible', `« ${fichier.name} » n'est pas un export de Disney, quelle année ?`);
       return;
     }
 
-    const nbParties = donnees.scores.length;
+    const mode = document.querySelector('input[name="mode-import"]:checked').value;
     const qui = donnees.profil && donnees.profil.prenom ? ` (profil de ${donnees.profil.prenom})` : '';
-    const ok = confirm(
-      `Importer « ${fichier.name} »${qui} ?\n\n` +
-        `Il contient ${nbParties} ${nbParties > 1 ? 'parties' : 'partie'}. ` +
-        'Ton profil et tes parties actuels seront remplacés.'
-    );
-    if (!ok) return;
+    const effet =
+      mode === 'ajouter'
+        ? 'Ses parties seront ajoutées aux tiennes. Ton profil actuel est conservé.'
+        : 'Tes parties actuelles seront remplacées par les siennes, ainsi que ton thème. Un prénom vide dans le fichier n\'efface pas le tien.';
+    if (!confirm(`Importer « ${fichier.name} »${qui} ?\n\nIl contient ${pluriel(donnees.scores.length, 'partie')}. ${effet}`)) {
+      return;
+    }
 
     el.btnImporter.classList.add('occupe');
     el.fichierImport.disabled = true;
-    jauge.demarrer();
+    el.importProgres.classList.remove('ok', 'ko');
+    el.importProgres.hidden = false;
+    jauge(0, 'Envoi du fichier…');
 
     try {
-      // 1. Préparation (0 → 10 %)
-      jauge.etape('Préparation des données…');
-      const corps = JSON.stringify({ action: 'importer', donnees });
-      await jauge.vers(10);
-
-      // 2. Envoi au serveur (10 → 70 %, suit l'envoi réel)
-      jauge.etape('Envoi du fichier…');
-      const requete = envoyerAvecProgression(URL_API_DONNEES, corps, (part) => jauge.vers(10 + part * 60));
-      requete.catch(() => {}); // l'erreur éventuelle est traitée plus bas, à l'étape 3
-      await jauge.vers(70);
-
-      // 3. Enregistrement côté serveur (70 → 90 %)
-      jauge.etape('Enregistrement des parties…');
-      const [resultat] = await Promise.all([requete, jauge.vers(90)]);
-
-      // 4. Mise à jour de la page (90 → 100 %)
-      jauge.etape('Mise à jour de la page…');
-      profil = resultat.profil;
-      appliquerTheme(profil.theme);
-      afficherProfil();
-      await Promise.all([afficherResume(), jauge.vers(100)]);
-
-      jauge.etape('Import terminé');
-      jauge.terminer('ok');
-      const n = resultat.importees;
-      const k = resultat.ignorees;
-      const ignorees = k
-        ? ` ${k} ${k > 1 ? 'parties ignorées car invalides ou en double' : 'partie ignorée car invalide ou en double'}.`
-        : '';
-      const h = resultat.horsLimite || 0;
-      const limite = h
-        ? ` ${h} ${h > 1 ? 'parties les plus anciennes n\'ont pas été gardées' : 'partie la plus ancienne n\'a pas été gardée'} (1 000 parties au plus).`
-        : '';
-      const pour = profil.prenom ? ` Bon retour, ${profil.prenom} !` : '';
-      messageImport(
-        'ok',
-        'Import réussi',
-        `${n} ${n > 1 ? 'parties importées' : 'partie importée'} et profil restauré.${ignorees}${limite}${pour}`
-      );
+      const corps = JSON.stringify({ action: 'importer', mode, donnees });
+      const resultat = await envoyerAvecProgression(URL_API_DONNEES, corps, (part) => {
+        jauge(part * 90, part < 1 ? 'Envoi du fichier…' : 'Enregistrement des parties…');
+      });
+      jauge(100, 'Import terminé');
+      el.importProgres.classList.add('ok');
+      messageImport('ok', 'Import réussi', bilanImport(resultat));
+      await rafraichir();
     } catch (erreur) {
-      jauge.etape('Import interrompu');
-      jauge.terminer('ko');
+      el.importEtape.textContent = 'Import interrompu';
+      el.importProgres.classList.add('ko');
       const suite = erreur.refusee
         ? ' Tes données actuelles n\'ont pas été modifiées.'
         : ' Impossible de savoir si l\'import a été enregistré : recharge la page pour vérifier tes parties.';
-      messageImport('ko', "L'import a échoué", `${messageErreur(erreur)}${suite}`);
-      if (!erreur.refusee) afficherResume();
+      const conseil = donneesIllisibles(erreur) ? ' Choisis « Remplacer mes parties » pour repartir de ce fichier.' : '';
+      messageImport('ko', "L'import a échoué", `${messageErreur(erreur)}${suite}${conseil}`);
+      if (!erreur.refusee) rafraichir();
     } finally {
       el.btnImporter.classList.remove('occupe');
       el.fichierImport.disabled = false;
@@ -369,19 +314,14 @@
     cacherSuiviImport();
     statut(el.statutDonnees, 'Suppression…');
     try {
-      const reponse = await fetch(URL_API_DONNEES, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'reinitialiser', cible }),
-      });
-      const resultat = await lireJson(reponse, 'Impossible de réinitialiser les données');
-      profil = resultat.profil;
-      appliquerTheme(profil.theme);
-      afficherProfil();
-      await afficherResume();
+      await lireJson(
+        await envoyerJson(URL_API_DONNEES, { action: 'reinitialiser', cible }),
+        'Impossible de réinitialiser les données'
+      );
+      await rafraichir();
       statut(el.statutDonnees, cible === 'tout' ? 'Toutes les données ont été effacées.' : 'Les parties ont été effacées.');
     } catch (erreur) {
-      statut(el.statutDonnees, messageErreur(erreur), true);
+      signalerErreur(el.statutDonnees, erreur);
     }
   }
 
@@ -389,12 +329,12 @@
 
   async function init() {
     try {
-      profil = await chargerProfil();
-      afficherProfil();
+      config = await chargerConfig();
+      el.tailleMaxImport.textContent = enMo(config.tailleMaxImport);
     } catch (erreur) {
-      statut(el.statutIdentite, messageErreur(erreur), true);
+      statut(el.statutDonnees, messageErreur(erreur), true);
     }
-    afficherResume();
+    await rafraichir();
   }
 
   el.formIdentite.addEventListener('submit', enregistrerIdentite);
@@ -405,6 +345,7 @@
   el.fichierImport.addEventListener('change', importer);
   el.btnEffacerParties.addEventListener('click', () => reinitialiser('scores'));
   el.btnEffacerTout.addEventListener('click', () => reinitialiser('tout'));
+  el.btnRepartir.addEventListener('click', () => reinitialiser('tout'));
 
   init();
 })();

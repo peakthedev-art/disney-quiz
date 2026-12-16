@@ -8,28 +8,20 @@
 
   let tousLesScores = [];
 
-  const NOMS_JEUX = { 1: 'Jeu 1', 2: 'Jeu 2', 3: 'Jeu 3', 4: 'Jeu 4' };
-
   function rendreSeances(scores) {
-    // Plus récentes d'abord ; à la même seconde, la dernière enregistrée passe devant
-    const recentes = scores
-      .map((s, i) => ({ s, i }))
-      .sort((a, b) => new Date(b.s.date) - new Date(a.s.date) || b.i - a.i)
-      .map(({ s }) => s);
-
-    return recentes
+    return trierParDate(scores, 'decroissant')
       .map((s) => {
         const details = Array.isArray(s.details) ? s.details : [];
         return `
           <details class="seance">
             <summary>
               <span>${dateLongue(s.date)}</span>
-              <span class="seance-jeu">${NOMS_JEUX[s.jeu] || 'Jeu ' + s.jeu}</span>
+              <span class="seance-jeu">Jeu ${s.jeu} · ${echapper(NOMS_JEUX[s.jeu] || '')}</span>
               <span class="seance-note">${s.score}<small>/${s.total}</small></span>
             </summary>
             ${details.length
               ? `<ul class="recap">${rendreRecap(details, s.jeu)}</ul>`
-              : '<p class="vide" style="margin:0 1.2rem 1.2rem">Aucun détail enregistré pour cette partie.</p>'}
+              : '<p class="vide seance-vide">Aucun détail enregistré pour cette partie.</p>'}
           </details>`;
       })
       .join('');
@@ -61,17 +53,17 @@
       .map(([film, b]) => `
         <li>
           <span class="film">${echapper(film)}</span>
-          <span class="annee">Raté ${b.rates} fois sur ${b.vus}, sorti en ${b.annee}</span>
+          <span class="annee">Raté ${b.rates} fois sur ${b.vus}, sorti en ${Number(b.annee)}</span>
         </li>`)
       .join('');
   }
 
+  /** Chiffres et parties du jeu choisi dans le filtre (les films ratés ne dépendent pas du filtre). */
   function afficher() {
     const jeu = Number(filtre.value);
     const scores = jeu ? tousLesScores.filter((s) => s.jeu === jeu) : tousLesScores;
 
     zoneChiffres.innerHTML = rendreChiffres(calculerStats(scores));
-    listeRates.innerHTML = rendreRates(tousLesScores);
 
     if (!scores.length) {
       zoneSeances.innerHTML = jeu
@@ -84,6 +76,7 @@
 
   try {
     tousLesScores = await chargerScores();
+    listeRates.innerHTML = rendreRates(tousLesScores);
     filtre.addEventListener('change', afficher);
     afficher();
   } catch (erreur) {

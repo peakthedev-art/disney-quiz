@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disney, quelle année ? Duel</title>
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <script src="js/entete.js"></script>
+
+  <main class="container etroit">
+
+    <!-- Écran 1 : présentation -->
+    <section id="ecran-intro" class="panneau">
+      <h1 id="titre-jeu">Duel</h1>
+      <p id="chapo-jeu" class="chapo">Une bonne réponse vaut 1 point, une mauvaise 0. Les deux films sont de la même époque mais n'ont jamais la même année de sortie. 20 duels par partie, note sur 20 à la fin.</p>
+      <p id="intro-statut" class="statut" role="status">Chargement des films…</p>
+      <button id="btn-commencer" class="btn btn-primaire" type="button" disabled>Commencer la partie</button>
+    </section>
+
+    <!-- Écran 2 : duels -->
+    <section id="ecran-quiz" class="panneau" hidden>
+      <div class="quiz-haut">
+        <p id="compteur"></p>
+        <p>Points : <strong id="points-courants">0</strong></p>
+      </div>
+      <div class="progression" id="progression" role="progressbar" aria-label="Progression de la partie" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+        <span id="barre"></span>
+      </div>
+
+      <h2 id="consigne" class="consigne"></h2>
+
+      <div class="duel" role="group" aria-labelledby="consigne">
+        <button id="carte-0" class="carte-film" type="button"></button>
+        <span class="ou" aria-hidden="true">ou</span>
+        <button id="carte-1" class="carte-film" type="button"></button>
+      </div>
+
+      <div id="feedback" class="feedback" role="status" hidden>
+        <p id="feedback-texte"></p>
+        <button id="btn-suivant" class="btn btn-primaire" type="button">Duel suivant</button>
+      </div>
+    </section>
+
+    <!-- Écran 3 : résultat, construit par js/resultat.js -->
+    <section id="ecran-fin" class="panneau" hidden></section>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/resultat.js"></script>
+  <script src="js/partie.js"></script>
+  <script src="js/duel.js"></script>
+</body>
+</html>

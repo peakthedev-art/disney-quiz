@@ -1,16 +1,12 @@
 /* ==========================================================================
    Thème jour / nuit, appliqué AVANT l'affichage de la page (script dans <head>)
    pour éviter un flash de la mauvaise couleur.
-   La référence est le profil enregistré sur le serveur : js/common.js la relit ensuite et corrige
-   si besoin. Ici on utilise la dernière valeur connue, gardée dans le navigateur.
+   Le serveur renvoie le thème du profil dans le cookie dq_theme à chaque appel
+   de l'API (api/commun.php) : on le lit ici, sans requête supplémentaire.
    ========================================================================== */
 
 (function () {
-  try {
-    if (localStorage.getItem('dq-theme') === 'jour') {
-      document.documentElement.dataset.theme = 'jour';
-    }
-  } catch (e) {
-    /* stockage indisponible : on reste en thème nuit */
+  if (/(?:^|;\s*)dq_theme=jour(?:;|$)/.test(document.cookie)) {
+    document.documentElement.dataset.theme = 'jour';
   }
 })();

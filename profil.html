@@ -9,26 +9,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <a class="marque" href="index.html">Disney, quelle année ?</a>
-      <nav class="nav" aria-label="Navigation principale">
-        <a href="index.html">Accueil</a>
-        <a href="jeu1.html">Jeu 1</a>
-        <a href="jeu2.html">Jeu 2</a>
-        <a href="jeu3.html">Jeu 3</a>
-        <a href="jeu4.html">Jeu 4</a>
-        <a href="historique.html">Historique</a>
-        <a href="profil.html" aria-current="page">Profil</a>
-      </nav>
-    </div>
-  </header>
+  <script src="js/entete.js"></script>
 
   <main class="container etroit">
     <h1 id="titre-profil">Ton profil</h1>
     <p class="chapo">Tes informations et tes réglages. Rien n'est obligatoire.</p>
+
+    <!-- Données illisibles sur le serveur : un seul message, avec les deux façons d'en sortir -->
+    <div id="alerte-donnees" class="message-import ko" role="alert" hidden>
+      <p class="message-import-titre">Tes données sont illisibles</p>
+      <p>Le fichier qui garde ton profil et tes parties est abîmé sur le serveur. Une copie a été mise de côté, rien n'a été écrasé. Pour continuer à jouer :</p>
+      <div class="actions">
+        <a class="btn btn-fantome" href="#bloc-import">Importer une sauvegarde</a>
+        <button id="btn-repartir" class="btn btn-danger" type="button">Repartir de zéro</button>
+      </div>
+    </div>
 
     <!-- Identité -->
     <section class="panneau reglage" aria-labelledby="titre-identite">
@@ -82,10 +80,15 @@
         <button id="btn-exporter" class="btn btn-fantome" type="button">Télécharger (.json)</button>
       </div>
 
-      <div class="ligne-reglage">
+      <div id="bloc-import" class="ligne-reglage">
         <div>
           <h3>Importer</h3>
-          <p>Recharge un fichier exporté (8 Mo au plus). Il <strong>remplace</strong> ton profil et tes parties actuels.</p>
+          <p>Recharge un fichier exporté (<span id="taille-max-import">8 Mo</span> au plus).</p>
+          <fieldset class="mode-import">
+            <legend class="visuellement-cache">Que faire de tes parties actuelles ?</legend>
+            <label><input type="radio" name="mode-import" value="ajouter" checked> Ajouter à mes parties</label>
+            <label><input type="radio" name="mode-import" value="remplacer"> Remplacer mes parties</label>
+          </fieldset>
         </div>
         <label id="btn-importer" class="btn btn-fantome" for="fichier-import">Choisir un fichier</label>
         <input id="fichier-import" class="visuellement-cache" type="file" accept="application/json,.json">
@@ -106,7 +109,7 @@
         </div>
       </div>
 
-      <div class="ligne-reglage zone-danger">
+      <div class="ligne-reglage">
         <div>
           <h3>Réinitialiser</h3>
           <p>Efface définitivement tes données. Pense à exporter avant si tu veux les garder.</p>

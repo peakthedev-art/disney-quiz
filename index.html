@@ -9,22 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <a class="marque" href="index.html">Disney, quelle année ?</a>
-      <nav class="nav" aria-label="Navigation principale">
-        <a href="index.html" aria-current="page">Accueil</a>
-        <a href="jeu1.html">Jeu 1</a>
-        <a href="jeu2.html">Jeu 2</a>
-        <a href="jeu3.html">Jeu 3</a>
-        <a href="jeu4.html">Jeu 4</a>
-        <a href="historique.html">Historique</a>
-        <a href="profil.html">Profil</a>
-      </nav>
-    </div>
-  </header>
+  <script src="js/entete.js"></script>
 
   <main class="container">
     <section class="hero">
@@ -54,22 +42,22 @@
     <section class="bloc" aria-labelledby="titre-jeux">
       <h2 id="titre-jeux">Les jeux</h2>
       <div class="jeux">
-        <a class="jeu jeu-actif" href="jeu1.html">
+        <a class="jeu" href="jeu1.html">
           <h3>Jeu 1 : devine l'année</h3>
           <p>Un film s'affiche, fais glisser la réglette jusqu'à son année de sortie. 20 films par partie, 1 point par bonne réponse.</p>
           <span class="jeu-cta">Jouer maintenant</span>
         </a>
-        <a class="jeu jeu-actif" href="jeu2.html">
+        <a class="jeu" href="duel.html?jeu=2">
           <h3>Jeu 2 : le plus récent</h3>
           <p>Deux films face à face, trouve celui qui est sorti en dernier. 20 duels par partie, 1 point par bonne réponse.</p>
           <span class="jeu-cta">Jouer maintenant</span>
         </a>
-        <a class="jeu jeu-actif" href="jeu3.html">
+        <a class="jeu" href="duel.html?jeu=3">
           <h3>Jeu 3 : le plus ancien</h3>
           <p>Deux films face à face, trouve celui qui est sorti en premier. 20 duels par partie, 1 point par bonne réponse.</p>
           <span class="jeu-cta">Jouer maintenant</span>
         </a>
-        <a class="jeu jeu-actif" href="jeu4.html">
+        <a class="jeu" href="jeu4.html">
           <h3>Jeu 4 : le bon film</h3>
           <p>Une année s'affiche, trouve parmi 3 films celui qui est sorti cette année-là. 20 questions par partie.</p>
           <span class="jeu-cta">Jouer maintenant</span>

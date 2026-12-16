@@ -30,6 +30,11 @@
   --ombre: rgba(0, 0, 0, 0.3);
   --carte-jeu: linear-gradient(160deg, var(--velours), var(--nuit-2));
   --etoiles: 1;
+  --sur-or: #2a1a00;             /* texte posé sur un bouton or */
+  --or-survol: #ffd57a;
+  --ticket-encre: #2b1a40;       /* le ticket reste crème dans les deux thèmes */
+  --ticket-doux: #6b5a8e;
+  --danger-survol: rgba(255, 128, 128, 0.12);
 
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -209,8 +214,8 @@ main { padding-block: 3.5rem 4rem; }
 
 .btn:active { transform: translateY(1px); }
 
-.btn-primaire { background: var(--or); color: #2a1a00; }
-.btn-primaire:hover { background: #ffd57a; }
+.btn-primaire { background: var(--or); color: var(--sur-or); }
+.btn-primaire:hover { background: var(--or-survol); }
 
 .btn-fantome { background: transparent; color: var(--clair); border-color: var(--ligne); }
 .btn-fantome:hover { border-color: var(--or); }
@@ -241,7 +246,7 @@ main { padding-block: 3.5rem 4rem; }
   --r: 13px;
   position: relative;
   padding: 1.8rem 2.2rem;
-  color: #2b1a40;
+  color: var(--ticket-encre);
   text-align: center;
   background:
     radial-gradient(circle at 0 50%, transparent var(--r), var(--creme) calc(var(--r) + 0.5px)) left / 51% 100% no-repeat,
@@ -256,7 +261,7 @@ main { padding-block: 3.5rem 4rem; }
   to   { opacity: 1; transform: translateY(0) rotate(2deg); }
 }
 
-.ticket-titre { font-weight: 700; color: #6b5a8e; }
+.ticket-titre { font-weight: 700; color: var(--ticket-doux); }
 
 .ticket-note {
   margin: 0.4rem 0;
@@ -264,13 +269,13 @@ main { padding-block: 3.5rem 4rem; }
   font-family: var(--serif);
   font-weight: 700;
   font-size: 1.6rem;
-  color: #2b1a40;
+  color: var(--ticket-encre);
   border-block: 2px dashed rgba(43, 26, 64, 0.3);
 }
 
 .ticket-note span { font-size: 5rem; line-height: 1; margin-right: 0.15rem; }
 
-.ticket-pied { font-size: 0.95rem; color: #6b5a8e; }
+.ticket-pied { font-size: 0.95rem; color: var(--ticket-doux); }
 
 /* ---------- Blocs de contenu ---------- */
 
@@ -279,7 +284,7 @@ main { padding-block: 3.5rem 4rem; }
 
 .chiffres {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
   overflow: hidden;
@@ -357,22 +362,16 @@ main { padding-block: 3.5rem 4rem; }
   border-radius: var(--rayon);
   text-decoration: none;
   color: var(--texte);
-}
-
-.jeu h3 { font-size: 1.5rem; }
-.jeu p { color: var(--doux); }
-
-.jeu-actif {
   background: var(--carte-jeu);
   border: 2px solid var(--or);
   transition: transform 0.15s;
 }
 
-.jeu-actif:hover { transform: translateY(-3px); }
-.jeu-actif .jeu-cta { margin-top: auto; font-weight: 700; color: var(--or); }
+.jeu h3 { font-size: 1.5rem; }
+.jeu p { color: var(--doux); }
 
-.jeu-bientot { border: 2px dashed var(--ligne); opacity: 0.75; }
-.jeu-bientot .jeu-cta { margin-top: auto; font-weight: 500; color: var(--doux); }
+.jeu:hover { transform: translateY(-3px); }
+.jeu .jeu-cta { margin-top: auto; font-weight: 700; color: var(--or); }
 
 /* ---------- Pages de jeu ---------- */
 
@@ -386,15 +385,25 @@ main { padding-block: 3.5rem 4rem; }
 
 .panneau[hidden] { display: none; }
 .panneau > h1 { font-size: clamp(2rem, 4.5vw, 2.8rem); }
+h1[tabindex='-1']:focus { outline: none; }
 
 .statut { margin: 1.2rem 0; color: var(--doux); min-height: 1.6em; }
 .statut-erreur { color: var(--rate); }
 
 .quiz-haut {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+  margin-inline: -0.6rem;
+  padding: 0.4rem 0.6rem;
   color: var(--doux);
+  background: var(--panneau);
+  border-radius: 10px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .quiz-haut strong { color: var(--clair); }
@@ -592,11 +601,6 @@ main { padding-block: 3.5rem 4rem; }
 
 .btn-pas { width: 3.2rem; padding-inline: 0; font-size: 1.5rem; line-height: 1; }
 
-@media (max-width: 560px) {
-  .regle { --pas: 76px; --rond: 84px; }
-  .regle-curseur-annee { font-size: 1.4rem; }
-}
-
 .feedback {
   display: flex;
   flex-wrap: wrap;
@@ -750,6 +754,8 @@ main { padding-block: 3.5rem 4rem; }
 /* ---------- Adaptation mobile ---------- */
 
 @media (max-width: 820px) {
+  .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chiffres > div:last-child { grid-column: 1 / -1; }
   .hero { grid-template-columns: 1fr; gap: 2.4rem; }
   .ticket { max-width: 340px; margin-inline: auto; }
   .jeux { grid-template-columns: 1fr; }
@@ -766,6 +772,10 @@ main { padding-block: 3.5rem 4rem; }
   .seance summary { grid-template-columns: 1fr auto 1rem; }
   .seance-jeu { display: none; }
   .barres { gap: 0.3rem; }
+  .regle { --pas: 76px; --rond: 84px; }
+  .regle-curseur-annee { font-size: 1.4rem; }
+  .champs { grid-template-columns: 1fr; }
+  .apercu { width: 120px; height: 70px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -927,6 +937,12 @@ main { padding-block: 3.5rem 4rem; }
 .reglage .statut { margin: 0.8rem 0 0; min-height: 0; }
 .reglage .statut:empty { display: none; }
 #resume-donnees { margin: 0 0 0.9rem; }
+.espace-haut { margin-top: 1.2rem; }
+.seance-vide { margin: 0 1.2rem 1.2rem; }
+.mode-import { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.6rem 0 0; padding: 0; border: 0; }
+.mode-import label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--texte); cursor: pointer; }
+#alerte-donnees { margin-bottom: 1.6rem; }
+#alerte-donnees .actions { margin-top: 1rem; }
 .note-donnees { margin: 0 0 0.6rem; color: var(--doux); max-width: 60ch; }
 
 /* Champs texte */
@@ -1031,12 +1047,7 @@ main { padding-block: 3.5rem 4rem; }
 .boutons-danger { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
 .btn-danger { background: transparent; color: var(--rate); border-color: var(--rate); }
-.btn-danger:hover { background: rgba(255, 128, 128, 0.12); }
-
-@media (max-width: 560px) {
-  .champs { grid-template-columns: 1fr; }
-  .apercu { width: 120px; height: 70px; }
-}
+.btn-danger:hover { background: var(--danger-survol); }
 
 /* Import : barre de progression puis message de résultat */
 .import-progres, .message-import { flex: 1 1 100%; }

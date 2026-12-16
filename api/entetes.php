@@ -3,12 +3,16 @@ declare(strict_types=1);
 
 /**
  * En-têtes de sécurité, envoyés par l'API et par routeur.php (serveur de dev).
- * En production sous Apache, .htaccess envoie les mêmes en-têtes pour les pages.
+ * En production sous Apache, .htaccess envoie les mêmes en-têtes pour les pages :
+ * toute modification ici doit y être reportée.
+ *
+ * Les polices viennent de Google Fonts (style-src et font-src). Aucun style en ligne
+ * n'est généré : pas besoin de 'unsafe-inline'.
  */
 
 const POLITIQUE_CSP = "default-src 'self'; "
     . "script-src 'self'; "
-    . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    . "style-src 'self' https://fonts.googleapis.com; "
     . "font-src https://fonts.gstatic.com; "
     . "img-src 'self' data:; "
     . "connect-src 'self'; "

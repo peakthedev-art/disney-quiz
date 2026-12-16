@@ -5,47 +5,26 @@
    ========================================================================== */
 
 const URL_FILMS = 'data/films.json';
+const URL_CONFIG = 'data/config.json'; // réglages partagés avec l'API PHP
 const URL_API_SCORES = 'api/scores.php';
 const URL_API_PROFIL = 'api/profil.php';
 const URL_API_DONNEES = 'api/donnees.php';
 
-/* ---------- Profil et thème ---------- */
+const NOMS_JEUX = {
+  1: "Devine l'année",
+  2: 'Le plus récent',
+  3: 'Le plus ancien',
+  4: 'Le bon film',
+};
 
-async function chargerProfil() {
-  const reponse = await fetch(URL_API_PROFIL, { cache: 'no-store' });
-  return lireJson(reponse, 'Impossible de lire le profil');
-}
-
-/** Enregistre les champs donnés ({ prenom, nom, theme }) et renvoie le profil complet. */
-async function enregistrerProfil(champs) {
-  const reponse = await fetch(URL_API_PROFIL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(champs),
-  });
-  return lireJson(reponse, "Impossible d'enregistrer le profil");
-}
-
-/** Applique le thème ("jour" ou "nuit") et le mémorise pour le prochain chargement (js/theme.js). */
-function appliquerTheme(theme) {
-  if (theme === 'jour') document.documentElement.dataset.theme = 'jour';
-  else delete document.documentElement.dataset.theme;
-  try {
-    localStorage.setItem('dq-theme', theme === 'jour' ? 'jour' : 'nuit');
-  } catch {
-    /* stockage indisponible : le thème sera relu depuis le profil */
-  }
-}
-
-// À chaque page, on aligne le thème sur le profil enregistré (source de vérité).
-chargerProfil()
-  .then((profil) => appliquerTheme(profil.theme))
-  .catch(() => {});
+const $ = (sel) => document.querySelector(sel);
 
 /* ---------- Clavier ---------- */
 
-// Une touche Entrée maintenue ne doit pas valider en rafale (réponse, « Suivant », etc.) :
-// on ignore ses répétitions automatiques sur toute la page.
+// Une touche Entrée maintenue ne doit pas déclencher les boutons en rafale (« Suivant »,
+// cartes…) : on ignore ses répétitions automatiques sur toute la page.
+// La réglette du jeu 1 teste aussi e.repeat pour sa propre validation (js/regle-annees.js) :
+// les deux sont nécessaires, l'un ne remplace pas l'autre.
 document.addEventListener(
   'keydown',
   (e) => {
@@ -56,16 +35,23 @@ document.addEventListener(
 
 /* ---------- Accès aux données ---------- */
 
+/**
+ * Lit une réponse JSON. En cas d'erreur, l'API renvoie { erreur, code? } :
+ * le message est repris tel quel et le code est gardé dans erreur.code.
+ */
 async function lireJson(reponse, messageErreur) {
   if (!reponse.ok) {
-    // L'API renvoie { erreur } avec un message lisible : on le montre tel quel
-    let detail = null;
+    let corps = null;
     try {
-      detail = (await reponse.json()).erreur;
+      corps = await reponse.json();
     } catch {
       /* pas de JSON : message générique */
     }
-    throw new Error(detail ? `${messageErreur} : ${detail}` : `${messageErreur} (HTTP ${reponse.status}).`);
+    const erreur = new Error(
+      corps && corps.erreur ? `${messageErreur} : ${corps.erreur}` : `${messageErreur} (HTTP ${reponse.status}).`
+    );
+    erreur.code = corps && corps.code ? corps.code : null;
+    throw erreur;
   }
   try {
     return await reponse.json();
@@ -74,22 +60,113 @@ async function lireJson(reponse, messageErreur) {
   }
 }
 
+function envoyerJson(url, corps) {
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corps),
+  });
+}
+
+let promesseConfig = null;
+
+/** Réglages du site (data/config.json) : nombre de questions, limites d'import… */
+function chargerConfig() {
+  promesseConfig ??= fetch(URL_CONFIG)
+    .then((r) => lireJson(r, 'Impossible de lire la configuration'))
+    .catch((erreur) => {
+      promesseConfig = null; // on pourra réessayer
+      throw erreur;
+    });
+  return promesseConfig;
+}
+
 async function chargerFilms() {
-  const reponse = await fetch(URL_FILMS, { cache: 'no-store' });
-  const films = await lireJson(reponse, 'Impossible de charger la liste des films');
+  const films = await lireJson(await fetch(URL_FILMS), 'Impossible de charger la liste des films');
   if (!Array.isArray(films)) throw new Error('Le fichier films.json doit contenir une liste.');
   return films
     .filter((f) => f && typeof f.nomDuFilm === 'string' && Number.isInteger(f.AnneeDeSortie))
-    .map((f) => ({
-      ...f,
-      // Si un film a été ajouté sans époque, on la calcule à partir de l'année.
-      epoque: Number.isInteger(f.epoque) ? f.epoque : epoqueDe(f.AnneeDeSortie),
-    }));
+    .map((f) => {
+      // L'époque se déduit de l'année : on la calcule si elle manque, et on signale
+      // (sans bloquer) une époque saisie à la main qui contredirait l'année.
+      const epoque = epoqueDe(f.AnneeDeSortie);
+      if (Number.isInteger(f.epoque) && f.epoque !== epoque) {
+        console.warn(`films.json : « ${f.nomDuFilm} » (${f.AnneeDeSortie}) devrait être en époque ${epoque}.`);
+      }
+      return { ...f, epoque };
+    });
+}
+
+async function chargerProfil() {
+  return lireJson(await fetch(URL_API_PROFIL, { cache: 'no-store' }), 'Impossible de lire le profil');
+}
+
+/** Enregistre les champs donnés ({ prenom, nom, theme }) et renvoie le profil complet. */
+async function enregistrerProfil(champs) {
+  return lireJson(await envoyerJson(URL_API_PROFIL, champs), "Impossible d'enregistrer le profil");
+}
+
+async function chargerScores() {
+  const scores = await lireJson(await fetch(URL_API_SCORES, { cache: 'no-store' }), 'Impossible de lire les scores');
+  if (!Array.isArray(scores)) throw new Error('Format de scores inattendu.');
+  return scores;
+}
+
+async function enregistrerScore(partie) {
+  return lireJson(await envoyerJson(URL_API_SCORES, partie), "Impossible d'enregistrer le score");
+}
+
+/** Profil et parties en un seul appel (c'est aussi le format de l'export). */
+async function chargerDonnees() {
+  return lireJson(await fetch(URL_API_DONNEES, { cache: 'no-store' }), 'Impossible de lire tes données');
+}
+
+/** Applique le thème ("jour" ou "nuit"). Le serveur le mémorise dans le cookie lu par js/theme.js. */
+function appliquerTheme(theme) {
+  if (theme === 'jour') document.documentElement.dataset.theme = 'jour';
+  else delete document.documentElement.dataset.theme;
+}
+
+/* ---------- Erreurs ---------- */
+
+/** Message d'erreur lisible, avec un conseil si la page est ouverte sans serveur. */
+function messageErreur(erreur) {
+  if (location.protocol === 'file:') {
+    return 'La page est ouverte directement depuis un fichier. Lance le serveur (npm run dev) puis ouvre http://localhost:8000.';
+  }
+  if (erreur instanceof TypeError) {
+    return 'Le serveur est injoignable. Vérifie ta connexion internet puis réessaie.';
+  }
+  return erreur && erreur.message ? erreur.message : 'Une erreur inattendue est survenue.';
+}
+
+function donneesIllisibles(erreur) {
+  return Boolean(erreur && erreur.code === 'donnees-illisibles');
 }
 
 /**
- * Époque d'une année : 1 = 1935 à 1950, 2 = 1951 à 1960, 3 = 1961 à 1970, etc.
+ * Affiche une erreur dans une zone. Si les données du joueur sont illisibles,
+ * on ajoute un lien vers la page Profil, la seule où il peut en sortir.
  */
+function afficherErreur(zone, erreur) {
+  zone.classList.add('statut-erreur');
+  if (donneesIllisibles(erreur)) {
+    zone.innerHTML = `Tes données sont illisibles sur le serveur. <a href="profil.html#titre-donnees">Importe une sauvegarde ou repars de zéro</a> depuis la page Profil.`;
+  } else {
+    zone.textContent = messageErreur(erreur);
+  }
+}
+
+function blocErreur(erreur) {
+  const zone = document.createElement('p');
+  zone.className = 'vide';
+  afficherErreur(zone, erreur);
+  return zone.outerHTML;
+}
+
+/* ---------- Films et tirages ---------- */
+
+/** Époque d'une année : 1 = 1935 à 1950, 2 = 1951 à 1960, 3 = 1961 à 1970, etc. */
 function epoqueDe(annee) {
   return annee <= 1950 ? 1 : Math.ceil((annee - 1950) / 10) + 1;
 }
@@ -109,11 +186,7 @@ function auHasard(tableau) {
   return tableau[Math.floor(Math.random() * tableau.length)];
 }
 
-/**
- * Élément tiré au hasard, avec une probabilité proportionnelle à son poids.
- * Sert à tirer les époques selon leur nombre de films : chaque film a alors
- * la même chance de sortir, quelle que soit la taille de son époque.
- */
+/** Élément tiré au hasard, avec une probabilité proportionnelle à son poids. */
 function auHasardPondere(tableau, poids) {
   const poidsListe = tableau.map(poids);
   let tirage = Math.random() * poidsListe.reduce((a, b) => a + b, 0);
@@ -122,6 +195,15 @@ function auHasardPondere(tableau, poids) {
     if (tirage < 0) return tableau[i];
   }
   return tableau[tableau.length - 1];
+}
+
+/**
+ * Poids d'une époque selon son nombre de films disponibles : la racine carrée.
+ * Compromis entre « chaque époque autant » (les 4 films des années 50 reviendraient
+ * sans cesse) et « chaque film autant » (75 % des questions tomberaient entre 1991 et 2020).
+ */
+function poidsEpoque(nombreDeFilms) {
+  return Math.sqrt(nombreDeFilms);
 }
 
 /** Nombre d'années de sortie différentes dans une liste de films. */
@@ -152,39 +234,6 @@ function filmsAnneesDifferentes(films, nombre) {
   return melanger(choisis);
 }
 
-async function chargerScores() {
-  const reponse = await fetch(URL_API_SCORES, { cache: 'no-store' });
-  const scores = await lireJson(reponse, 'Impossible de lire les scores');
-  if (!Array.isArray(scores)) throw new Error('Format de scores inattendu.');
-  return scores;
-}
-
-async function enregistrerScore(partie) {
-  const reponse = await fetch(URL_API_SCORES, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(partie),
-  });
-  return lireJson(reponse, "Impossible d'enregistrer le score");
-}
-
-/** Message d'erreur lisible, avec un conseil si la page est ouverte sans serveur. */
-function messageErreur(erreur) {
-  if (location.protocol === 'file:') {
-    return 'La page est ouverte directement depuis un fichier. Lance le serveur PHP (php -S localhost:8000) puis ouvre http://localhost:8000.';
-  }
-  if (erreur instanceof TypeError) {
-    return 'Le serveur est injoignable. Vérifie ta connexion internet puis réessaie.';
-  }
-  return erreur && erreur.message ? erreur.message : 'Une erreur inattendue est survenue.';
-}
-
-function blocErreur(erreur) {
-  return `<p class="vide statut-erreur">${echapper(messageErreur(erreur))}</p>`;
-}
-
-/* ---------- Utilitaires ---------- */
-
 /** Mélange de Fisher-Yates sur une copie du tableau. */
 function melanger(tableau) {
   const copie = [...tableau];
@@ -195,6 +244,8 @@ function melanger(tableau) {
   return copie;
 }
 
+/* ---------- Textes et formats ---------- */
+
 function echapper(texte) {
   return String(texte)
     .replace(/&/g, '&amp;')
@@ -204,8 +255,17 @@ function echapper(texte) {
     .replace(/'/g, '&#39;');
 }
 
+/** « 1 partie », « 3 parties ». Le pluriel irrégulier se donne en troisième argument. */
+function pluriel(n, singulier, plurielMot = `${singulier}s`) {
+  return `${n.toLocaleString('fr-FR')} ${n > 1 ? plurielMot : singulier}`;
+}
+
 function formaterNombre(n) {
   return Number(n.toFixed(1)).toLocaleString('fr-FR');
+}
+
+function enMo(octets) {
+  return `${formaterNombre(octets / 1024 / 1024)} Mo`;
 }
 
 function dateCourte(iso) {
@@ -219,21 +279,37 @@ function dateLongue(iso) {
   return `${jour} à ${heure}`;
 }
 
+/** Date du jour au format AAAA-MM-JJ, en heure locale. */
+function dateDuJour() {
+  const d = new Date();
+  const deux = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
+}
+
 /* ---------- Statistiques ---------- */
 
 function noteSur20(partie) {
   return partie.total ? (partie.score * 20) / partie.total : 0;
 }
 
-function calculerStats(scores) {
-  // Ordre chronologique ; à la même seconde, on garde l'ordre d'enregistrement
-  const parties = scores
+/**
+ * Parties triées par date (« croissant » ou « decroissant »).
+ * À la même seconde, l'ordre d'enregistrement départage : la dernière enregistrée
+ * est la plus récente.
+ */
+function trierParDate(scores, sens = 'croissant') {
+  const signe = sens === 'croissant' ? 1 : -1;
+  return scores
     .map((s, i) => ({ s, i }))
-    .sort((a, b) => new Date(a.s.date) - new Date(b.s.date) || a.i - b.i)
+    .sort((a, b) => signe * (new Date(a.s.date) - new Date(b.s.date) || a.i - b.i))
     .map(({ s }) => s);
+}
+
+function calculerStats(scores) {
+  const parties = trierParDate(scores);
   const n = parties.length;
   if (!n) {
-    return { parties: 0, moyenne: null, meilleur: null, meilleurePartie: null, dernier: null, dernierePartie: null, reussite: null };
+    return { parties: 0, moyenne: null, meilleur: null, meilleurePartie: null, dernier: null, reussite: null };
   }
 
   const notes = parties.map(noteSur20);
@@ -247,7 +323,6 @@ function calculerStats(scores) {
     meilleur: notes[idxMeilleur],
     meilleurePartie: parties[idxMeilleur],
     dernier: notes[n - 1],
-    dernierePartie: parties[n - 1],
     reussite: total ? (bonnes / total) * 100 : 0,
   };
 }
@@ -276,22 +351,20 @@ function rendreRecap(details, jeu) {
   return details
     .map((d) => {
       const ok = d.correct;
-      const type = jeu || (d.bonChoix ? 2 : 1);
+      const choix = !ok && d.choix ? `, tu as choisi ${echapper(d.choix)} (${Number(d.reponse)})` : '';
       let info;
 
-      if (type === 4) {
-        const complement = !ok && d.choix ? `, tu as choisi ${echapper(d.choix)} (${d.reponse})` : '';
-        info = `Sorti en ${d.bonneReponse} : <strong>${echapper(d.bonChoix || '')}</strong>${complement}`;
-      } else if (type === 2 || type === 3) {
-        const complement = !ok && d.choix ? `, tu as choisi ${echapper(d.choix)} (${d.reponse})` : '';
-        info = `${type === 3 ? 'Plus ancien' : 'Plus récent'} : <strong>${echapper(d.bonChoix || '')}</strong> (${d.bonneReponse})${complement}`;
+      if (jeu === 4) {
+        info = `Sorti en ${Number(d.bonneReponse)} : <strong>${echapper(d.bonChoix)}</strong>${choix}`;
+      } else if (jeu === 2 || jeu === 3) {
+        info = `${jeu === 3 ? 'Plus ancien' : 'Plus récent'} : <strong>${echapper(d.bonChoix)}</strong> (${Number(d.bonneReponse)})${choix}`;
       } else {
-        const complement = !ok && d.reponse != null ? `, tu as répondu ${d.reponse}` : '';
-        info = `Sorti en <strong>${d.bonneReponse}</strong>${complement}`;
+        const reponse = !ok && d.reponse != null ? `, tu as répondu ${Number(d.reponse)}` : '';
+        info = `Sorti en <strong>${Number(d.bonneReponse)}</strong>${reponse}`;
       }
 
       return `
-        <li class="${ok ? 'ok' : 'ko'}${type === 1 ? '' : ' long'}">
+        <li class="${ok ? 'ok' : 'ko'}${jeu === 1 ? '' : ' long'}">
           <span class="verdict">${ok ? 'Juste' : 'Faux'}</span>
           <span class="film">${echapper(d.film)}</span>
           <span class="annee">${info}</span>

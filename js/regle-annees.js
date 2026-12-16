@@ -14,7 +14,7 @@
    Utilisation :
      const regle = creerRegleAnnees(element, { min: 1930, max: 2026, depart: 2000, surValidation });
      regle.valeur();              // année choisie
-     regle.placer(1995);          // place la réglette (sans animation)
+     regle.deplacer(-1);          // une année plus tôt (boutons ‹ ›)
      regle.verrouiller(true);     // bloque les interactions
      regle.montrerResultat(choisie, bonne);
      regle.reinitialiser(2000);
@@ -42,19 +42,25 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
     pas = Number.isFinite(valeur) && valeur > 0 ? valeur : 88;
   }
 
+  // Les positions sont données par element.style (et non par un attribut style="…"),
+  // ce que la Content-Security-Policy autorise sans 'unsafe-inline'.
   function construire() {
     const morceaux = [];
     for (let annee = min; annee <= max; annee++) {
-      const classes = annee % 10 === 0 ? 'regle-annee decennie' : 'regle-annee';
-      morceaux.push(
-        `<span class="${classes}" data-annee="${annee}" style="left:${(annee - min) * pas}px">${annee}</span>`
-      );
+      const etiquette = document.createElement('span');
+      etiquette.className = annee % 10 === 0 ? 'regle-annee decennie' : 'regle-annee';
+      etiquette.dataset.annee = String(annee);
+      etiquette.textContent = String(annee);
+      etiquette.style.left = `${(annee - min) * pas}px`;
+      morceaux.push(etiquette);
     }
     // Graduations d'un quart d'année, entre la première et la dernière année
-    morceaux.push(
-      `<span class="regle-graduations" style="left:0;width:${(max - min) * pas + 1}px"></span>`
-    );
-    piste.innerHTML = morceaux.join('');
+    const graduations = document.createElement('span');
+    graduations.className = 'regle-graduations';
+    graduations.style.left = '0';
+    graduations.style.width = `${(max - min) * pas + 1}px`;
+    morceaux.push(graduations);
+    piste.replaceChildren(...morceaux);
     marquer();
   }
 
@@ -81,10 +87,20 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
     }
   }
 
+  /** Arrête tout mouvement en cours : animation, élan, ou aimantation après la molette. */
   function arreterAnimation() {
     if (animation) cancelAnimationFrame(animation);
     animation = null;
     cibleAnimation = null;
+    clearTimeout(finMolette);
+    finMolette = null;
+  }
+
+  /** Place la réglette sur une année, sans animation. */
+  function placer(annee) {
+    arreterAnimation();
+    position = borner(annee);
+    afficher();
   }
 
   /** Fait glisser la réglette jusqu'à une année, avec un ralenti en fin de course. */
@@ -196,7 +212,6 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
       position = borner(position + delta / pas);
       afficher();
       cibleAnimation = Math.round(position); // année retenue si on valide avant l'aimantation
-      clearTimeout(finMolette);
       finMolette = setTimeout(aimanter, 140);
     },
     { passive: false }
@@ -220,7 +235,7 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
       animerVers(max);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      // Touche maintenue : on ne valide pas en rafale
+      // Touche maintenue : on ne valide pas en rafale (voir aussi le gestionnaire global de js/common.js)
       if (!e.repeat && surValidation) surValidation();
     }
   });
@@ -258,12 +273,6 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
       deplacer(annees, cibleAnimation ?? Math.round(position));
     },
 
-    placer(annee) {
-      arreterAnimation();
-      position = borner(annee);
-      afficher();
-    },
-
     verrouiller(etat) {
       verrouillee = etat;
       if (etat) arreterAnimation();
@@ -278,8 +287,7 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
      * jusqu'à la bonne année et le rond devient vert.
      */
     montrerResultat(choisie, bonne) {
-      position = borner(choisie);
-      afficher();
+      placer(choisie);
       if (choisie === bonne) {
         curseur.classList.add('ok');
         return;
@@ -306,7 +314,7 @@ function creerRegleAnnees(element, { min, max, depart, surValidation }) {
       marques = { ratee: null, bonne: null };
       marquer();
       this.verrouiller(false);
-      this.placer(annee);
+      placer(annee);
     },
   };
 }

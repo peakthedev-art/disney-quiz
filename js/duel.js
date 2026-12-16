@@ -1,216 +1,100 @@
 'use strict';
 
 /* ==========================================================================
-   Jeux de duel : deux films face à face
-   - jeu 2 : trouve le film le plus récent  (jeu2.html, data-sens="recent")
-   - jeu 3 : trouve le film le plus ancien  (jeu3.html, data-sens="ancien")
-   La page choisit le jeu via les attributs de sa balise script :
-     <script src="js/duel.js" data-jeu="2" data-sens="recent"></script>
-   - 20 duels de deux films tirés dans data/films.json, toujours de la même époque
-   - les deux films d'un duel ont TOUJOURS une année de sortie différente
+   Jeux de duel (page duel.html) : deux films face à face
+   - duel.html?jeu=2 : trouve le film le plus récent
+   - duel.html?jeu=3 : trouve le film le plus ancien
+   - deux films de la même époque, avec TOUJOURS deux années de sortie différentes
+   - un film n'apparaît qu'une fois par partie
    - 1 point si on clique sur le bon film, 0 sinon
-   - note finale sur 20, affichée et enregistrée par js/resultat.js
+   Le déroulé de la partie (compteur, correction, résultat) est dans js/partie.js.
    ========================================================================== */
 
 (() => {
-  const NB_DUELS = 20;
-
-  const reglages = document.currentScript.dataset;
-  const NUMERO_JEU = Number(reglages.jeu);
-  const CHERCHE_ANCIEN = reglages.sens === 'ancien';
-  const LIBELLE = CHERCHE_ANCIEN ? 'Le plus ancien' : 'Le plus récent';
-  const RELATION = CHERCHE_ANCIEN ? 'avant' : 'après';
-
-  const $ = (sel) => document.querySelector(sel);
-
-  const ecrans = {
-    intro: $('#ecran-intro'),
-    quiz: $('#ecran-quiz'),
-    fin: $('#ecran-fin'),
+  const JEUX = {
+    2: {
+      titre: 'Jeu 2 : le plus récent',
+      consigne: 'Quel film est sorti le plus récemment ?',
+      chapo: 'Clique sur celui qui est sorti en dernier.',
+      libelle: 'Le plus récent',
+      relation: 'après',
+      gagne: (a, b) => a.AnneeDeSortie > b.AnneeDeSortie,
+    },
+    3: {
+      titre: 'Jeu 3 : le plus ancien',
+      consigne: 'Quel film est sorti en premier ?',
+      chapo: 'Clique sur celui qui est sorti en premier.',
+      libelle: 'Le plus ancien',
+      relation: 'avant',
+      gagne: (a, b) => a.AnneeDeSortie < b.AnneeDeSortie,
+    },
   };
 
-  const cartes = [$('#carte-0'), $('#carte-1')].map((bouton) => ({
-    bouton,
-    titre: bouton.querySelector('.carte-titre'),
-    annee: bouton.querySelector('.carte-annee'),
-    badge: bouton.querySelector('.carte-badge'),
-  }));
+  const numero = new URLSearchParams(location.search).get('jeu') === '3' ? 3 : 2;
+  const reglage = JEUX[numero];
 
-  const el = {
-    introStatut: $('#intro-statut'),
-    btnCommencer: $('#btn-commencer'),
-    compteur: $('#compteur'),
-    points: $('#points-courants'),
-    progression: $('#progression'),
-    barre: $('#barre'),
-    feedback: $('#feedback'),
-    feedbackTexte: $('#feedback-texte'),
-    btnSuivant: $('#btn-suivant'),
-  };
-
-  const resultat = initialiserResultat();
-
-  let films = [];
-  let duels = [];
-  let index = 0;
-  let points = 0;
-  let details = [];
-  let repondu = false;
-
-  /* ---------- Navigation entre écrans ---------- */
-
-  function afficherEcran(nom) {
-    Object.entries(ecrans).forEach(([cle, section]) => {
-      section.hidden = cle !== nom;
-    });
-    window.scrollTo({ top: 0 });
-  }
-
-  /* ---------- Préparation des duels ---------- */
+  // La page sert aux deux jeux : on y met les textes du jeu demandé
+  document.title = `Disney, quelle année ? ${reglage.titre.split(' :')[0]}`;
+  $('#titre-jeu').textContent = reglage.titre;
+  $('#chapo-jeu').prepend(`Deux films apparaissent face à face. ${reglage.chapo} `);
+  $('#consigne').textContent = reglage.consigne;
 
   /**
-   * Pour chaque duel, on tire une époque au hasard puis deux films de CETTE époque.
-   * Un film n'est utilisé qu'une fois par partie, et deux films de même année
-   * ne sont jamais associés.
+   * Pour chaque duel, on tire une époque puis deux films de CETTE époque, d'années différentes.
+   * Un film n'est utilisé qu'une fois par partie.
    */
-  function creerDuels(liste) {
+  function creerDuels(liste, nb) {
     const reserve = grouperParEpoque(liste); // films encore disponibles, par époque
-    const resultatDuels = [];
+    const duels = [];
 
-    while (resultatDuels.length < NB_DUELS) {
+    while (duels.length < nb) {
       const epoquesPossibles = [...reserve.keys()].filter((e) => nbAnnees(reserve.get(e)) >= 2);
       if (!epoquesPossibles.length) break;
 
-      // Époque tirée selon son nombre de films restants : chaque film a la même chance
-      const films = reserve.get(auHasardPondere(epoquesPossibles, (e) => reserve.get(e).length));
+      const films = reserve.get(auHasardPondere(epoquesPossibles, (e) => poidsEpoque(reserve.get(e).length)));
       const [premier, second] = filmsAnneesDifferentes(films, 2);
 
       reserve.set(premier.epoque, films.filter((f) => f !== premier && f !== second));
-      resultatDuels.push(melanger([premier, second])); // ordre gauche/droite aléatoire
+      duels.push(melanger([premier, second])); // ordre gauche/droite aléatoire
     }
-    return resultatDuels;
+    return duels;
   }
 
-  async function init() {
-    try {
-      films = await chargerFilms();
-      if (nbAnnees(films) < 2) {
-        throw new Error('Il faut au moins deux films avec des années différentes dans films.json.');
-      }
-      el.introStatut.textContent = `${films.length} films dans la liste. Prêt ?`;
-      el.btnCommencer.disabled = false;
-    } catch (erreur) {
-      el.introStatut.textContent = messageErreur(erreur);
-      el.introStatut.classList.add('statut-erreur');
-    }
-  }
+  let duel = null;
 
-  function demarrer() {
-    duels = creerDuels(films);
-    index = 0;
-    points = 0;
-    details = [];
-
-    el.points.textContent = '0';
-    el.progression.setAttribute('aria-valuemax', String(duels.length));
-    afficherEcran('quiz');
-    afficherDuel();
-  }
-
-  /* ---------- Un duel ---------- */
-
-  function afficherDuel() {
-    const duel = duels[index];
-    repondu = false;
-
-    el.compteur.textContent = `Duel ${index + 1} sur ${duels.length}`;
-    el.barre.style.width = `${(index / duels.length) * 100}%`;
-    el.progression.setAttribute('aria-valuenow', String(index));
-
-    cartes.forEach((carte, i) => {
-      carte.titre.textContent = duel[i].nomDuFilm;
-      carte.annee.hidden = true;
-      carte.badge.hidden = true;
-      carte.bouton.classList.remove('juste', 'faux', 'neutre');
-      carte.bouton.removeAttribute('aria-disabled');
-    });
-
-    el.feedback.hidden = true;
-    el.feedback.classList.remove('ok', 'ko');
-    cartes[0].bouton.focus();
-  }
-
-  function choisir(i) {
-    if (repondu) return;
-    repondu = true;
-
-    const duel = duels[index];
+  const cartes = creerCartes(2, (i) => {
     const choisi = duel[i];
     const autre = duel[1 - i];
-    const juste = CHERCHE_ANCIEN
-      ? choisi.AnneeDeSortie < autre.AnneeDeSortie
-      : choisi.AnneeDeSortie > autre.AnneeDeSortie;
+    const juste = reglage.gagne(choisi, autre);
     const bon = juste ? choisi : autre; // le film qu'il fallait choisir
-    const indexBon = juste ? i : 1 - i;
 
-    if (juste) points++;
-    details.push({
-      film: `${duel[0].nomDuFilm} ou ${duel[1].nomDuFilm}`,
-      reponse: choisi.AnneeDeSortie,
-      bonneReponse: bon.AnneeDeSortie,
-      correct: juste,
-      choix: choisi.nomDuFilm,
-      bonChoix: bon.nomDuFilm,
+    const texte = juste
+      ? `Bien vu. ${bon.nomDuFilm} (${bon.AnneeDeSortie}) est sorti ${reglage.relation} ${autre.nomDuFilm} (${autre.AnneeDeSortie}). +1 point.`
+      : `Raté. ${bon.nomDuFilm} (${bon.AnneeDeSortie}) est sorti ${reglage.relation} ${choisi.nomDuFilm} (${choisi.AnneeDeSortie}).`;
+
+    const corrige = partie.repondre({
+      juste,
+      texte,
+      detail: {
+        film: `${duel[0].nomDuFilm} ou ${duel[1].nomDuFilm}`,
+        reponse: choisi.AnneeDeSortie,
+        bonneReponse: bon.AnneeDeSortie,
+        choix: choisi.nomDuFilm,
+        bonChoix: bon.nomDuFilm,
+      },
     });
+    if (corrige) cartes.reveler(duel, juste ? i : 1 - i, i, reglage.libelle);
+  });
 
-    // On révèle l'année des deux films
-    cartes.forEach((carte, j) => {
-      carte.annee.textContent = String(duel[j].AnneeDeSortie);
-      carte.annee.hidden = false;
-      carte.bouton.setAttribute('aria-disabled', 'true');
-
-      if (j === indexBon) {
-        carte.bouton.classList.add('juste');
-        carte.badge.textContent = LIBELLE;
-        carte.badge.hidden = false;
-      } else if (j === i) {
-        carte.bouton.classList.add('faux');
-        carte.badge.textContent = 'Ton choix';
-        carte.badge.hidden = false;
-      } else {
-        carte.bouton.classList.add('neutre');
-      }
-    });
-
-    el.points.textContent = String(points);
-    el.barre.style.width = `${((index + 1) / duels.length) * 100}%`;
-
-    el.feedbackTexte.textContent = juste
-      ? `Bien vu. ${bon.nomDuFilm} (${bon.AnneeDeSortie}) est sorti ${RELATION} ${autre.nomDuFilm} (${autre.AnneeDeSortie}). +1 point.`
-      : `Raté. ${bon.nomDuFilm} (${bon.AnneeDeSortie}) est sorti ${RELATION} ${choisi.nomDuFilm} (${choisi.AnneeDeSortie}).`;
-
-    el.feedback.classList.add(juste ? 'ok' : 'ko');
-    el.btnSuivant.textContent = index === duels.length - 1 ? 'Voir mon résultat' : 'Duel suivant';
-    el.feedback.hidden = false;
-    el.btnSuivant.focus();
-  }
-
-  function suivant() {
-    index++;
-    if (index >= duels.length) {
-      afficherEcran('fin');
-      resultat.afficher({ jeu: NUMERO_JEU, score: points, total: duels.length, details });
-    } else {
-      afficherDuel();
-    }
-  }
-
-  /* ---------- Événements ---------- */
-
-  el.btnCommencer.addEventListener('click', demarrer);
-  cartes.forEach((carte, i) => carte.bouton.addEventListener('click', () => choisir(i)));
-  el.btnSuivant.addEventListener('click', suivant);
-  resultat.surRejouer(demarrer);
-
-  init();
+  const partie = creerPartie({
+    jeu: numero,
+    unite: 'Duel',
+    texteSuivant: 'Duel suivant',
+    anneesMin: 2,
+    preparer: creerDuels,
+    montrer(nouveauDuel) {
+      duel = nouveauDuel;
+      cartes.afficher(duel);
+    },
+  });
 })();
