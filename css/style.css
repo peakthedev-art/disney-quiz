@@ -178,6 +178,7 @@ main { padding-block: 3.5rem 4rem; }
 .btn-fantome:hover { border-color: var(--or); }
 
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.btn[hidden] { display: none; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.6rem; }
 
@@ -409,30 +410,153 @@ main { padding-block: 3.5rem 4rem; }
   overflow-wrap: anywhere;
 }
 
-#formulaire label { display: block; margin-bottom: 0.7rem; font-weight: 500; }
+/* ---------- Jeu 1 : réglette des années ----------
+   La piste (.regle-piste) glisse horizontalement sous un rond fixe
+   (.regle-curseur) qui affiche l'année choisie. Les bords s'effacent
+   pour donner l'impression d'une réglette sans fin. */
 
-.saisie { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: stretch; }
+.regle-consigne { margin: 0 0 0.6rem; font-weight: 500; text-align: center; }
 
-input[type='number'] {
-  width: 11ch;
-  padding: 0.4rem 0.8rem;
-  font: 700 2rem var(--serif);
-  text-align: center;
-  color: var(--creme);
-  background: var(--nuit);
-  border: 2px solid var(--ligne);
+.regle {
+  --pas: 88px;          /* largeur d'une année sur la piste (reprise par le JS) */
+  --rond: 92px;         /* diamètre du rond central */
+  --y-annees: 56px;     /* hauteur de la ligne des années */
+  --y-ligne: 122px;     /* hauteur du trait de la réglette */
+  position: relative;
+  height: 148px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y; /* le glissement vertical fait défiler la page, l'horizontal bouge la réglette */
+  user-select: none;
+  -webkit-user-select: none;
   border-radius: 12px;
-  -moz-appearance: textfield;
-  appearance: textfield;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
 }
 
-input[type='number']::-webkit-inner-spin-button,
-input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.regle:focus-visible { outline: none; }
+.regle:focus-visible .regle-curseur { box-shadow: 0 0 0 4px rgba(242, 195, 91, 0.35); }
+.regle.glisse { cursor: grabbing; }
+.regle.verrouillee { cursor: default; }
 
-input[type='number']:focus-visible { border-color: var(--or); outline-offset: 2px; }
-input[type='number']:disabled { opacity: 0.7; }
+/* Trait horizontal sur toute la largeur : il ne bouge pas, il paraît donc infini */
+.regle::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--y-ligne);
+  height: 2px;
+  background: rgba(255, 243, 217, 0.28);
+}
 
-.erreur { margin-top: 0.7rem; color: var(--rate); }
+.regle-piste {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  will-change: transform;
+}
+
+/* Petites graduations (un quart d'année), dessinées sur la piste */
+.regle-graduations {
+  position: absolute;
+  top: calc(var(--y-ligne) - 7px);
+  height: 7px;
+  background-image: linear-gradient(to right, rgba(255, 243, 217, 0.22) 1px, transparent 1px);
+  background-size: calc(var(--pas) / 4) 7px;
+}
+
+.regle-annee {
+  position: absolute;
+  top: var(--y-annees);
+  transform: translate(-50%, -50%);
+  font: 500 1.15rem var(--serif);
+  color: var(--doux);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Grande graduation sous chaque année */
+.regle-annee::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(var(--y-ligne) - var(--y-annees) + 50% - 16px);
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: rgba(255, 243, 217, 0.45);
+}
+
+/* Les décennies servent de repères */
+.regle-annee.decennie { color: var(--creme); font-weight: 700; }
+.regle-annee.decennie::after { height: 22px; top: calc(var(--y-ligne) - var(--y-annees) + 50% - 22px); background: var(--or-sombre); }
+
+/* Après validation : la bonne année en vert, la réponse fausse en rouge */
+.regle-annee.bonne { color: var(--bon); font-weight: 700; }
+.regle-annee.bonne::after { background: var(--bon); }
+.regle-annee.ratee { color: var(--rate); font-weight: 700; text-decoration: line-through; }
+.regle-annee.ratee::after { background: var(--rate); }
+
+/* Rond central immobile, opaque pour masquer l'année de la piste qui passe dessous */
+.regle-curseur {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--y-annees) - var(--rond) / 2);
+  width: var(--rond);
+  height: var(--rond);
+  margin-left: calc(var(--rond) / -2);
+  display: grid;
+  place-items: center;
+  background: #0e0a24;
+  border: 3px solid var(--or);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(242, 195, 91, 0.12), 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Aiguille qui relie le rond au trait */
+.regle-curseur::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 3px;
+  height: calc(var(--y-ligne) - var(--y-annees) - var(--rond) / 2 + 2px);
+  margin-left: -1.5px;
+  background: var(--or);
+  border-radius: 0 0 2px 2px;
+  transition: background 0.2s;
+}
+
+.regle-curseur-annee {
+  font: 700 1.55rem var(--serif);
+  color: var(--or);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.regle-curseur.ok { border-color: var(--bon); box-shadow: 0 0 0 6px rgba(99, 214, 178, 0.16), 0 8px 24px rgba(0, 0, 0, 0.45); }
+.regle-curseur.ok::after { background: var(--bon); }
+.regle-curseur.ok .regle-curseur-annee { color: var(--bon); }
+.regle-curseur.ko { border-color: var(--rate); box-shadow: 0 0 0 6px rgba(255, 128, 128, 0.16), 0 8px 24px rgba(0, 0, 0, 0.45); }
+.regle-curseur.ko::after { background: var(--rate); }
+.regle-curseur.ko .regle-curseur-annee { color: var(--rate); }
+
+.regle-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.regle-actions[hidden] { display: none; }
+
+.btn-pas { width: 3.2rem; padding-inline: 0; font-size: 1.5rem; line-height: 1; }
+
+@media (max-width: 560px) {
+  .regle { --pas: 76px; --rond: 84px; }
+  .regle-curseur-annee { font-size: 1.4rem; }
+}
 
 .feedback {
   display: flex;

@@ -36,6 +36,7 @@ disney-quiz/
 │   ├── resultat.js     Écran de résultat partagé (note, anneau, récap, sauvegarde)
 │   ├── index.js        Logique de l'accueil
 │   ├── jeu1.js         Logique du jeu 1
+│   ├── regle-annees.js Réglette des années du jeu 1 (glisser, élan, clavier)
 │   ├── duel.js         Logique des jeux 2 et 3 (duels)
 │   ├── jeu4.js         Logique du jeu 4
 │   └── historique.js   Logique de l'historique
@@ -49,7 +50,8 @@ disney-quiz/
 ## Règles du jeu 1
 
 - 20 films sont tirés au hasard dans `films.json`, dans un ordre aléatoire.
-- Tu tapes l'année de sortie. Année exacte : 1 point, sinon 0.
+- Tu choisis l'année de sortie en faisant glisser une réglette d'années (souris, doigt, molette horizontale, flèches du clavier ou boutons ‹ ›), puis tu valides. Année exacte : 1 point, sinon 0.
+- En cas d'erreur, la réglette glisse jusqu'à la bonne année.
 - La note finale est sur 20 et la partie est enregistrée dans `data/scores.json`.
 
 ## Règles du jeu 2

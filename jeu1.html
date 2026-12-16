@@ -29,7 +29,7 @@
     <!-- Écran 1 : présentation -->
     <section id="ecran-intro" class="panneau">
       <h1>Jeu 1 : devine l'année</h1>
-      <p class="chapo">20 films sont tirés au hasard. Pour chacun, tape son année de sortie. Une bonne réponse vaut 1 point, une mauvaise 0. Tu obtiens une note sur 20 à la fin.</p>
+      <p class="chapo">20 films sont tirés au hasard. Pour chacun, fais glisser la réglette jusqu'à son année de sortie et valide. Une bonne réponse vaut 1 point, une mauvaise 0. Tu obtiens une note sur 20 à la fin.</p>
       <p id="intro-statut" class="statut" role="status">Chargement des films…</p>
       <button id="btn-commencer" class="btn btn-primaire" type="button" disabled>Commencer la partie</button>
     </section>
@@ -49,12 +49,21 @@
       </div>
 
       <form id="formulaire" novalidate>
-        <label for="reponse">En quelle année est-il sorti ?</label>
-        <div class="saisie">
-          <input id="reponse" type="number" inputmode="numeric" min="1900" max="2100" step="1" autocomplete="off" required>
-          <button id="btn-valider" class="btn btn-primaire" type="submit">Valider</button>
+        <p id="consigne-annee" class="regle-consigne">En quelle année est-il sorti ? Fais glisser la réglette.</p>
+
+        <!-- Réglette des années : la piste glisse, le rond central reste fixe -->
+        <div id="regle" class="regle" role="slider" tabindex="0" aria-labelledby="consigne-annee">
+          <div class="regle-piste"></div>
+          <div class="regle-curseur" aria-hidden="true">
+            <span class="regle-curseur-annee"></span>
+          </div>
         </div>
-        <p id="erreur-saisie" class="erreur" role="alert" hidden></p>
+
+        <div class="regle-actions">
+          <button id="btn-annee-moins" class="btn btn-fantome btn-pas" type="button" aria-label="Une année plus tôt">‹</button>
+          <button id="btn-valider" class="btn btn-primaire" type="submit">Valider</button>
+          <button id="btn-annee-plus" class="btn btn-fantome btn-pas" type="button" aria-label="Une année plus tard">›</button>
+        </div>
       </form>
 
       <div id="feedback" class="feedback" role="status" hidden>
@@ -95,6 +104,7 @@
 
   <script src="js/common.js"></script>
   <script src="js/resultat.js"></script>
+  <script src="js/regle-annees.js"></script>
   <script src="js/jeu1.js"></script>
 </body>
 </html>

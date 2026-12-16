@@ -3,14 +3,16 @@
 /* ==========================================================================
    Jeu 1 : devine l'année de sortie
    - 20 films tirés au hasard dans data/films.json, dans un ordre aléatoire
+   - on choisit l'année en faisant glisser une réglette (js/regle-annees.js)
    - 1 point si l'année est exacte, 0 sinon
    - note finale sur 20, affichée et enregistrée par js/resultat.js
    ========================================================================== */
 
 (() => {
   const NB_QUESTIONS = 20;
-  const ANNEE_MIN = 1900;
+  const ANNEE_MIN = 1930;
   const ANNEE_MAX = new Date().getFullYear() + 1;
+  const ANNEE_DEPART = 1980; // position de la réglette au début de chaque question
 
   const $ = (sel) => document.querySelector(sel);
 
@@ -29,15 +31,23 @@
     barre: $('#barre'),
     titre: $('#titre-film'),
     formulaire: $('#formulaire'),
-    reponse: $('#reponse'),
     btnValider: $('#btn-valider'),
-    erreurSaisie: $('#erreur-saisie'),
+    btnMoins: $('#btn-annee-moins'),
+    btnPlus: $('#btn-annee-plus'),
+    actions: $('.regle-actions'),
     feedback: $('#feedback'),
     feedbackTexte: $('#feedback-texte'),
     btnSuivant: $('#btn-suivant'),
   };
 
   const resultat = initialiserResultat();
+
+  const regle = creerRegleAnnees($('#regle'), {
+    min: ANNEE_MIN,
+    max: ANNEE_MAX,
+    depart: ANNEE_DEPART,
+    surValidation: () => el.formulaire.requestSubmit(),
+  });
 
   let films = [];
   let questions = [];
@@ -93,13 +103,17 @@
     el.progression.setAttribute('aria-valuenow', String(index));
     el.titre.textContent = film.nomDuFilm;
 
-    el.reponse.value = '';
-    el.reponse.disabled = false;
-    el.btnValider.hidden = false;
-    el.erreurSaisie.hidden = true;
+    regle.reinitialiser(ANNEE_DEPART);
+    activerCommandes(true);
     el.feedback.hidden = true;
     el.feedback.classList.remove('ok', 'ko');
-    el.reponse.focus();
+    $('#regle').focus({ preventScroll: true });
+  }
+
+  function activerCommandes(actives) {
+    // Après validation, les boutons laissent la place au message de correction
+    el.actions.hidden = !actives;
+    regle.verrouiller(!actives);
   }
 
   function pluriel(n, mot) {
@@ -110,16 +124,7 @@
     evenement.preventDefault();
     if (repondu) return;
 
-    const brut = el.reponse.value.trim();
-    const reponse = Number(brut);
-
-    if (brut === '' || !Number.isInteger(reponse) || reponse < ANNEE_MIN || reponse > ANNEE_MAX) {
-      el.erreurSaisie.textContent = `Entre une année complète entre ${ANNEE_MIN} et ${ANNEE_MAX}.`;
-      el.erreurSaisie.hidden = false;
-      el.reponse.focus();
-      return;
-    }
-
+    const reponse = regle.valeur();
     const film = questions[index];
     const bonne = film.AnneeDeSortie;
     const juste = reponse === bonne;
@@ -130,9 +135,8 @@
 
     el.points.textContent = String(points);
     el.barre.style.width = `${((index + 1) / questions.length) * 100}%`;
-    el.erreurSaisie.hidden = true;
-    el.reponse.disabled = true;
-    el.btnValider.hidden = true;
+    activerCommandes(false);
+    regle.montrerResultat(reponse, bonne);
 
     if (juste) {
       el.feedbackTexte.textContent = `Exact, il est sorti en ${bonne}. +1 point.`;
@@ -163,6 +167,8 @@
 
   el.btnCommencer.addEventListener('click', demarrer);
   el.formulaire.addEventListener('submit', valider);
+  el.btnMoins.addEventListener('click', () => regle.deplacer(-1));
+  el.btnPlus.addEventListener('click', () => regle.deplacer(1));
   el.btnSuivant.addEventListener('click', suivant);
   resultat.surRejouer(demarrer);
 
