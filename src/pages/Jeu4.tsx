@@ -42,7 +42,7 @@ function QuestionAnnee({ question, repondre }: QuestionProps<QuestionJeu4>) {
           <CarteFilm
             key={film.nomDuFilm}
             film={film}
-            etat={choisi === null ? null : film === bonne ? 'juste' : i === choisi ? 'faux' : 'neutre'}
+            etat={choisi === null ? null : i !== choisi ? 'neutre' : film === bonne ? 'juste' : 'faux'}
             badge={film === bonne ? 'Bonne réponse' : 'Ton choix'}
             focus={i === 0}
             onChoisir={() => choisir(i)}

@@ -58,7 +58,7 @@ function creerQuestionDuel(reglage: Reglage) {
     const carte = (i: number) => (
       <CarteFilm
         film={duel[i]}
-        etat={choisi === null ? null : i === indexBon ? 'juste' : 'faux'}
+        etat={choisi === null ? null : i !== choisi ? 'neutre' : i === indexBon ? 'juste' : 'faux'}
         badge={i === indexBon ? reglage.libelle : 'Ton choix'}
         focus={i === 0}
         onChoisir={() => choisir(i)}

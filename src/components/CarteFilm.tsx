@@ -3,7 +3,7 @@ import type { Film } from '../types';
 
 interface Props {
   film: Film;
-  /** Après la réponse : juste (le bon film), faux (le choix erroné), neutre (les autres) */
+  /** Après la réponse : juste ou faux pour la carte choisie, neutre pour les autres */
   etat: 'juste' | 'faux' | 'neutre' | null;
   badge?: string;
   focus?: boolean;
@@ -29,7 +29,7 @@ export function CarteFilm({ film, etat, badge, focus, onChoisir }: Props) {
     >
       <span className="carte-titre">{film.nomDuFilm}</span>
       {etat && <span className="carte-annee">{film.AnneeDeSortie}</span>}
-      {etat && badge && <span className="carte-badge">{badge}</span>}
+      {(etat === 'juste' || etat === 'faux') && badge && <span className="carte-badge">{badge}</span>}
     </button>
   );
 }
