@@ -8,6 +8,7 @@ const LIENS: [string, string][] = [
   ['/jeu3', 'Jeu 3'],
   ['/jeu4', 'Jeu 4'],
   ['/historique', 'Historique'],
+  ['/lacunes', 'Lacunes'],
   ['/profil', 'Profil'],
 ];
 

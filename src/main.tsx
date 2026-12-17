@@ -8,6 +8,7 @@ import { Duel } from './pages/Duel';
 import { Historique } from './pages/Historique';
 import { Jeu1 } from './pages/Jeu1';
 import { Jeu4 } from './pages/Jeu4';
+import { Lacunes } from './pages/Lacunes';
 import { Profil } from './pages/Profil';
 import type { Theme } from './types';
 import './styles.css';
@@ -56,6 +57,7 @@ const routeur = createBrowserRouter([
       { path: '/jeu3', element: <Duel jeu={3} /> },
       { path: '/jeu4', element: <Jeu4 /> },
       { path: '/historique', element: <Historique /> },
+      { path: '/lacunes', element: <Lacunes /> },
       { path: '/profil', element: <Profil /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
