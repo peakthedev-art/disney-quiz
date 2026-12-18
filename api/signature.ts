@@ -7,6 +7,8 @@ import films from '../src/data/films.json' with { type: 'json' };
    POST /api/signature, corps JSON avec une « action » :
    - partie   : { jeu, details } → vérifie la partie avec la liste des films,
                 la date et l'identifiant sont fixés ici, renvoie la partie signée
+   - rattrapage : { parties: [{ id, jeu, date, details }] } → signe les parties jouées
+                avant la signature, si elles correspondent à la liste des films (sinon null)
    - export   : { meta, parties: [[empreinte, sig]] } → signe l'export avec les seules
                 parties dont la signature est valide
    - verifier : { meta, parties, signature } → dit si un fichier exporté est intact
@@ -22,6 +24,8 @@ const NB_QUESTIONS = 20;
 const TAILLE_MAX_CORPS = 512 * 1024;
 const MAX_PARTIES = 1000;
 const HEX64 = /^[a-f0-9]{64}$/;
+const MAX_RATTRAPAGE = 50;
+const DATE_MIN_PARTIE = Date.parse('2024-01-01');
 
 interface Detail {
   film: string;
@@ -154,6 +158,23 @@ export async function traiter(corps: unknown, cleSecrete: string | undefined): P
     const partie: Partie = { id, jeu: verifiee.jeu, date: new Date().toISOString(), score: verifiee.score, total: verifiee.total, details: verifiee.details };
     const sig = await signer(cle, await empreinte(canonPartie(partie)));
     return { statut: 200, corps: { partie: { ...partie, sig } } };
+  }
+
+  if (c.action === 'rattrapage') {
+    if (!Array.isArray(c.parties) || c.parties.length > MAX_RATTRAPAGE) return erreur(400, 'Demande invalide.');
+    const signees: ((Partie & { sig: string }) | null)[] = [];
+    for (const brut of c.parties as unknown[]) {
+      const p = (brut && typeof brut === 'object' ? brut : {}) as Record<string, unknown>;
+      const horodatage = typeof p.date === 'string' ? Date.parse(p.date) : NaN;
+      const verifiee = verifierPartie(p.jeu, p.details);
+      if (!verifiee || typeof p.id !== 'string' || !/^[a-f0-9]{6,32}$/.test(p.id) || !(horodatage >= DATE_MIN_PARTIE && horodatage <= Date.now())) {
+        signees.push(null);
+        continue;
+      }
+      const partie: Partie = { id: p.id, jeu: verifiee.jeu, date: new Date(horodatage).toISOString(), score: verifiee.score, total: verifiee.total, details: verifiee.details };
+      signees.push({ ...partie, sig: await signer(cle, await empreinte(canonPartie(partie))) });
+    }
+    return { statut: 200, corps: { parties: signees } };
   }
 
   if (c.action === 'export') {

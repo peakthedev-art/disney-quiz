@@ -49,6 +49,22 @@ export async function signerPartie(jeu: NumeroJeu, details: Detail[]): Promise<P
   return partie;
 }
 
+const TAILLE_LOT_RATTRAPAGE = 50;
+
+/**
+ * Fait signer les parties jouées avant la signature (ou sans connexion), si elles
+ * correspondent à la liste des films. Renvoie les parties signées, par identifiant.
+ */
+export async function rattraperParties(parties: Partie[]): Promise<Map<string, Partie>> {
+  const signees = new Map<string, Partie>();
+  for (let i = 0; i < parties.length; i += TAILLE_LOT_RATTRAPAGE) {
+    const lot = parties.slice(i, i + TAILLE_LOT_RATTRAPAGE).map(({ id, jeu, date, details }) => ({ id, jeu, date, details }));
+    const { parties: reponse } = await appeler<{ parties: (Partie | null)[] }>({ action: 'rattrapage', parties: lot });
+    for (const partie of reponse) if (partie) signees.set(partie.id, partie);
+  }
+  return signees;
+}
+
 /* ---------- Fichier d'export ---------- */
 
 export interface ContenuExport {

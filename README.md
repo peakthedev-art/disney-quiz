@@ -34,8 +34,8 @@ La clé de signature se règle dans Vercel : Settings → Environment Variables,
   - « Remplacer mes parties » : profil et parties viennent du fichier ; un prénom vide n'efface pas le tien.
   - Les exports d'avant la signature (version 1, ancien site PHP) sont refusés.
 - **Signature** (`api/signature.ts`, clé secrète `CLE_SIGNATURE` côté serveur) :
-  - en fin de partie, le serveur revérifie chaque réponse avec la liste des films, fixe la date et signe la partie ; sans connexion, la partie reste sur l'appareil mais ne sera pas exportée ;
-  - à l'export, le serveur signe le fichier, avec les seules parties signées et intactes ;
+  - en fin de partie, le serveur revérifie chaque réponse avec la liste des films, fixe la date et signe la partie ;
+  - à l'export, les parties sans signature (jouées avant la signature ou sans connexion) sont revérifiées de la même façon et signées si elles sont cohérentes ; puis le serveur signe le fichier, avec les seules parties signées et intactes (une partie dont la signature ne correspond plus est exclue) ;
   - à l'import, le fichier doit être identique octet pour octet à celui exporté et sa signature valide, sinon il est déclaré corrompu.
   - Limite : la signature empêche de modifier un fichier, pas de jouer avec la liste des films sous les yeux.
 - Un joueur garde ses 1 000 parties les plus récentes. Les parties importées sont vérifiées (20 questions, score cohérent, dates plausibles) ; les invalides sont ignorées.

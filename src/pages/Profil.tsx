@@ -100,7 +100,7 @@ export function Profil() {
       lien.click();
       setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
       const horsExport = exclues
-        ? ` ${pluriel(exclues, 'partie non signée ou modifiée n\'a pas été exportée', 'parties non signées ou modifiées n\'ont pas été exportées')}.`
+        ? ` ${pluriel(exclues, 'partie modifiée ou incohérente n\'a pas été exportée', 'parties modifiées ou incohérentes n\'ont pas été exportées')}.`
         : '';
       setStatutDonnees(`Export téléchargé : ${pluriel(gardees, 'partie')} et ton profil.${horsExport}`);
     } catch (err) {

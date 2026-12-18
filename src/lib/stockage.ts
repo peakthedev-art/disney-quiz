@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Detail, Donnees, NumeroJeu, Partie, Profil } from '../types';
 import { NB_QUESTIONS } from './films';
-import { VERSION_SIGNEE, preparerExport, signerPartie, texteFichier, verifierExport, type ContenuExport } from './signature';
+import { VERSION_SIGNEE, preparerExport, rattraperParties, signerPartie, texteFichier, verifierExport, type ContenuExport } from './signature';
 
 /* ==========================================================================
    Données du joueur : profil et parties, gardés en JSON dans le navigateur
@@ -138,7 +138,7 @@ export function lireDonnees(): Donnees {
 
 /**
  * Fait signer la partie par le serveur puis l'enregistre. Si la signature échoue
- * (pas de connexion…), la partie est gardée sur cet appareil sans signature : renvoie
+ * (pas de connexion…), la partie est gardée sans signature (signée au prochain export) : renvoie
  * alors un avertissement. Lève une erreur si le navigateur refuse d'enregistrer.
  */
 export async function enregistrerPartie(partie: Omit<Partie, 'id' | 'date' | 'sig'>): Promise<string | null> {
@@ -153,7 +153,7 @@ export async function enregistrerPartie(partie: Omit<Partie, 'id' | 'date' | 'si
   if (!propre) throw new Error('Partie invalide.');
   const donnees = lire();
   ecrire({ ...donnees, scores: limiterParties([...donnees.scores, propre]) });
-  return signee ? null : `Elle n'a pas pu être signée, elle ne pourra donc pas être exportée. ${probleme?.message ?? ''}`.trim();
+  return signee ? null : `Elle n'a pas pu être signée tout de suite, elle le sera à ton prochain export. ${probleme?.message ?? ''}`.trim();
 }
 
 export function enregistrerProfil(champs: Partial<Profil>): Profil {
@@ -175,8 +175,20 @@ export function toutEffacer(): void {
 
 /* ---------- Export et import ---------- */
 
-/** Prépare le fichier d'export signé : seules les parties signées et intactes y vont. */
-export function exporter(): Promise<{ texte: string; gardees: number; exclues: number }> {
+/**
+ * Prépare le fichier d'export signé. Les parties sans signature (jouées avant la
+ * signature ou sans connexion) sont d'abord revérifiées et signées par le serveur,
+ * puis enregistrées ainsi. Seules les parties signées et intactes vont dans le fichier.
+ */
+export async function exporter(): Promise<{ texte: string; gardees: number; exclues: number }> {
+  const sansSignature = lire().scores.filter((p) => !p.sig);
+  if (sansSignature.length) {
+    const signees = await rattraperParties(sansSignature);
+    if (signees.size) {
+      const actuel = lire();
+      ecrire({ ...actuel, scores: actuel.scores.map((p) => (signees.has(p.id) ? (nettoyerPartie(signees.get(p.id)) ?? p) : p)) });
+    }
+  }
   const { profil, scores } = lire();
   return preparerExport({ application: APPLICATION, version: VERSION_EXPORT, exporteLe: new Date().toISOString(), profil, scores });
 }
