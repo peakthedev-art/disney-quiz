@@ -27,6 +27,8 @@ export interface Partie {
   score: number;
   total: number;
   details: Detail[];
+  /** Signature du serveur (absente si la partie n'a pas pu être signée : elle ne sera pas exportée) */
+  sig?: string;
 }
 
 export interface Profil {

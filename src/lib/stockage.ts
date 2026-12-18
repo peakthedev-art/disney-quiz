@@ -1,16 +1,18 @@
 import { useSyncExternalStore } from 'react';
 import type { Detail, Donnees, NumeroJeu, Partie, Profil } from '../types';
 import { NB_QUESTIONS } from './films';
+import { VERSION_SIGNEE, preparerExport, signerPartie, texteFichier, verifierExport, type ContenuExport } from './signature';
 
 /* ==========================================================================
    Données du joueur : profil et parties, gardés en JSON dans le navigateur
-   (localStorage). Pas de serveur : le site est entièrement statique.
-   Pour changer d'appareil, le joueur exporte puis importe un fichier JSON.
+   (localStorage). Pour changer d'appareil, le joueur exporte puis importe un
+   fichier JSON. Parties et exports sont signés par le serveur (voir signature.ts) :
+   un fichier modifié à la main est refusé à l'import.
    ========================================================================== */
 
 const CLE = 'disney-quiz';
 export const APPLICATION = 'disney-quiz';
-export const VERSION_EXPORT = 1;
+export const VERSION_EXPORT = VERSION_SIGNEE;
 export const MAX_PARTIES = 1000;
 export const TAILLE_MAX_IMPORT = 8 * 1024 * 1024;
 export const LONGUEUR_MAX_NOM = 40;
@@ -69,7 +71,9 @@ function nettoyerPartie(entree: unknown): Partie | null {
   if (!(horodatage >= DATE_MIN_PARTIE && horodatage <= Date.now() + 86_400_000)) return null;
   const id = typeof p.id === 'string' && /^[a-f0-9]{6,32}$/.test(p.id) ? p.id : nouvelId();
 
-  return { id, jeu: jeu as NumeroJeu, date: new Date(horodatage).toISOString(), score: p.score as number, total: NB_QUESTIONS, details };
+  const partie: Partie = { id, jeu: jeu as NumeroJeu, date: new Date(horodatage).toISOString(), score: p.score as number, total: NB_QUESTIONS, details };
+  if (typeof p.sig === 'string' && /^[a-f0-9]{64}$/.test(p.sig)) partie.sig = p.sig;
+  return partie;
 }
 
 /** Trie par date et garde les MAX_PARTIES parties les plus récentes. */
@@ -132,11 +136,24 @@ export function lireDonnees(): Donnees {
   return lire();
 }
 
-export function enregistrerPartie(partie: Omit<Partie, 'id' | 'date'>): void {
-  const propre = nettoyerPartie({ ...partie, id: nouvelId(), date: new Date().toISOString() });
+/**
+ * Fait signer la partie par le serveur puis l'enregistre. Si la signature échoue
+ * (pas de connexion…), la partie est gardée sur cet appareil sans signature : renvoie
+ * alors un avertissement. Lève une erreur si le navigateur refuse d'enregistrer.
+ */
+export async function enregistrerPartie(partie: Omit<Partie, 'id' | 'date' | 'sig'>): Promise<string | null> {
+  let signee: Partie | null = null;
+  let probleme: Error | null = null;
+  try {
+    signee = nettoyerPartie(await signerPartie(partie.jeu, partie.details));
+  } catch (e) {
+    probleme = e instanceof Error ? e : new Error(String(e));
+  }
+  const propre = signee ?? nettoyerPartie({ ...partie, id: nouvelId(), date: new Date().toISOString() });
   if (!propre) throw new Error('Partie invalide.');
   const donnees = lire();
   ecrire({ ...donnees, scores: limiterParties([...donnees.scores, propre]) });
+  return signee ? null : `Elle n'a pas pu être signée, elle ne pourra donc pas être exportée. ${probleme?.message ?? ''}`.trim();
 }
 
 export function enregistrerProfil(champs: Partial<Profil>): Profil {
@@ -158,14 +175,13 @@ export function toutEffacer(): void {
 
 /* ---------- Export et import ---------- */
 
-export function exporter(): string {
+/** Prépare le fichier d'export signé : seules les parties signées et intactes y vont. */
+export function exporter(): Promise<{ texte: string; gardees: number; exclues: number }> {
   const { profil, scores } = lire();
-  return JSON.stringify(
-    { application: APPLICATION, version: VERSION_EXPORT, exporteLe: new Date().toISOString(), profil, scores },
-    null,
-    2
-  );
+  return preparerExport({ application: APPLICATION, version: VERSION_EXPORT, exporteLe: new Date().toISOString(), profil, scores });
 }
+
+const FICHIER_CORROMPU = 'Ce fichier est corrompu : il a été modifié depuis son export, il ne peut pas être importé.';
 
 export type ModeImport = 'ajouter' | 'remplacer';
 
@@ -184,7 +200,7 @@ export interface BilanImport {
  * - ajouter : les parties rejoignent les actuelles (même identifiant = déjà présente) ; le profil est gardé
  * - remplacer : profil et parties viennent du fichier ; un prénom ou nom vide ne remplace pas l'actuel
  */
-export function importer(texte: string, mode: ModeImport): BilanImport {
+export async function importer(texte: string, mode: ModeImport): Promise<BilanImport> {
   let donnees: unknown;
   try {
     donnees = JSON.parse(texte);
@@ -195,15 +211,30 @@ export function importer(texte: string, mode: ModeImport): BilanImport {
   if (d.application !== APPLICATION || !Array.isArray(d.scores)) {
     throw new Error("Ce fichier n'est pas un export de Disney, quelle année ?");
   }
-  if (!Number.isInteger(d.version) || (d.version as number) < 1 || (d.version as number) > VERSION_EXPORT) {
+  if (Number.isInteger(d.version) && (d.version as number) > VERSION_EXPORT) {
     throw new Error("Ce fichier vient d'une version du site que celle-ci ne sait pas lire.");
   }
+  if (d.version !== VERSION_EXPORT || !('signature' in d)) {
+    throw new Error("Ce fichier n'est pas signé (ancienne version du site) : il ne peut pas être importé.");
+  }
+
+  // Le fichier doit être, octet pour octet, celui que le site a écrit…
+  const contenu = d as unknown as ContenuExport;
+  let identique = false;
+  try {
+    identique = typeof d.signature === 'string' && texteFichier(contenu, d.signature) === texte;
+  } catch {
+    identique = false;
+  }
+  // … et sa signature doit être valide
+  if (!identique || !(await verifierExport(contenu, d.signature as string))) throw new Error(FICHIER_CORROMPU);
 
   const parId = new Map<string, Partie>();
   let ignorees = 0;
   for (const brut of d.scores) {
     const partie = nettoyerPartie(brut);
-    if (!partie || parId.has(partie.id)) ignorees++;
+    if (!partie) throw new Error(FICHIER_CORROMPU);
+    if (parId.has(partie.id)) ignorees++;
     else parId.set(partie.id, partie);
   }
 

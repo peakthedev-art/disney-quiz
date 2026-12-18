@@ -1,7 +1,7 @@
 # Disney, quelle année ?
 
 Quiz pour tester ses connaissances sur les années de sortie des films Disney et Pixar.
-Application React + TypeScript construite avec Vite. Site entièrement statique : pas de serveur ni de base de données.
+Application React + TypeScript construite avec Vite. Pas de base de données : une seule fonction serveur (Vercel) signe les parties et les exports.
 
 ## Lancer le projet
 
@@ -9,6 +9,7 @@ Il faut Node.js 20 ou plus.
 
 ```bash
 npm install
+cp .env.example .env   # puis mets une clé dans CLE_SIGNATURE (ex. : openssl rand -hex 32)
 npm run dev
 ```
 
@@ -20,16 +21,23 @@ Puis ouvre http://localhost:8000.
 ## Mise en ligne (Vercel)
 
 Vercel détecte Vite : commande de build `npm run build`, dossier de sortie `dist`.
-`vercel.json` renvoie toutes les adresses vers l'application (`/jeu1`, `/profil`…) et ajoute les en-têtes de sécurité (Content-Security-Policy sans `'unsafe-inline'`, `X-Frame-Options`, etc.).
+La clé de signature se règle dans Vercel : Settings → Environment Variables, `CLE_SIGNATURE` (au moins 32 caractères). Sans elle, les parties ne sont pas signées et l'export échoue. Changer la clé rend invalides tous les fichiers et parties signés avant.
+
+`vercel.json` renvoie toutes les adresses (sauf `/api/`) vers l'application (`/jeu1`, `/profil`…) et ajoute les en-têtes de sécurité (Content-Security-Policy sans `'unsafe-inline'`, `X-Frame-Options`, etc.).
 
 ## Données
 
 - **Films** : `src/data/films.json`, intégré au site au moment du build.
-- **Joueur** : profil (prénom, nom, thème) et parties sont gardés en JSON dans le navigateur (`localStorage`, clé `disney-quiz`). Aucune donnée ne quitte le navigateur.
+- **Joueur** : profil (prénom, nom, thème) et parties sont gardés en JSON dans le navigateur (`localStorage`, clé `disney-quiz`). Rien n'est stocké sur le serveur.
 - Pour changer d'appareil ou garder une sauvegarde, la page Profil permet d'**exporter** un fichier `disney-quiz-AAAA-MM-JJ.json` et de l'**importer** ailleurs :
   - « Ajouter à mes parties » : les parties du fichier rejoignent les tiennes, sans doublon ; ton profil est gardé.
   - « Remplacer mes parties » : profil et parties viennent du fichier ; un prénom vide n'efface pas le tien.
-  - Les exports de l'ancienne version du site (PHP) sont compatibles.
+  - Les exports d'avant la signature (version 1, ancien site PHP) sont refusés.
+- **Signature** (`api/signature.ts`, clé secrète `CLE_SIGNATURE` côté serveur) :
+  - en fin de partie, le serveur revérifie chaque réponse avec la liste des films, fixe la date et signe la partie ; sans connexion, la partie reste sur l'appareil mais ne sera pas exportée ;
+  - à l'export, le serveur signe le fichier, avec les seules parties signées et intactes ;
+  - à l'import, le fichier doit être identique octet pour octet à celui exporté et sa signature valide, sinon il est déclaré corrompu.
+  - Limite : la signature empêche de modifier un fichier, pas de jouer avec la liste des films sous les yeux.
 - Un joueur garde ses 1 000 parties les plus récentes. Les parties importées sont vérifiées (20 questions, score cohérent, dates plausibles) ; les invalides sont ignorées.
 
 ## Ajouter des films
@@ -60,6 +68,8 @@ Les jeux 2, 3 et 4 tirent une époque à chaque question, pondérée par la raci
 disney-quiz/
 ├── index.html              Page unique (Vite)
 ├── vercel.json             Réécritures et en-têtes de sécurité pour Vercel
+├── .env.example            Modèle du .env (clé de signature, jamais commitée)
+├── api/signature.ts        Fonction serveur : signe et vérifie parties et exports
 ├── public/favicon.svg
 └── src/
     ├── main.tsx            Routes, thème, en-tête commun
@@ -70,15 +80,17 @@ disney-quiz/
     │   ├── films.ts        Époques, tirages des quatre jeux
     │   ├── format.ts       Nombres, dates, statistiques
     │   ├── stockage.ts     Données du joueur (localStorage), export / import
+    │   ├── signature.ts    Empreintes et appels à la fonction de signature
+    │   ├── lacunes.ts      Films ratés et réussite par époque
     │   └── regle.ts        Réglette des années du jeu 1
     ├── components/
     │   ├── Partie.tsx      Déroulé d'une partie, commun aux quatre jeux
     │   ├── Resultat.tsx    Écran de fin (note, anneau, récap)
     │   ├── CarteFilm.tsx   Carte de film des jeux 2 à 4
-    │   ├── Recap.tsx, Chiffres.tsx, Entete.tsx
+    │   ├── Recap.tsx, Chiffres.tsx, Entete.tsx, Evolution.tsx
     └── pages/
         ├── Accueil.tsx, Jeu1.tsx, Duel.tsx (jeux 2 et 3), Jeu4.tsx
-        └── Historique.tsx, Profil.tsx
+        └── Historique.tsx, Lacunes.tsx, Profil.tsx
 ```
 
 Les polices viennent de Google Fonts : l'adresse IP des visiteurs est envoyée à Google. Pour le RGPD, il vaudra mieux les héberger avec le site.

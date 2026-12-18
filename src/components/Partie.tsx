@@ -3,7 +3,7 @@ import { useBlocker } from 'react-router-dom';
 import { FILMS, NB_QUESTIONS } from '../lib/films';
 import { enregistrerPartie } from '../lib/stockage';
 import type { Detail, NumeroJeu } from '../types';
-import { Resultat } from './Resultat';
+import { Resultat, type Sauvegarde } from './Resultat';
 
 export interface Reponse {
   juste: boolean;
@@ -41,7 +41,7 @@ export function Partie<Q>({ jeu, titre, chapo, unite, texteSuivant, preparer, Qu
   const [details, setDetails] = useState<Detail[]>([]);
   const [feedback, setFeedback] = useState<{ juste: boolean; texte: string } | null>(null);
   const [erreurIntro, setErreurIntro] = useState<string | null>(null);
-  const [erreurSauvegarde, setErreurSauvegarde] = useState<string | null>(null);
+  const [sauvegarde, setSauvegarde] = useState<Sauvegarde>({ etat: 'encours' });
   const zoneFeedback = useRef<HTMLDivElement>(null);
   const btnSuivant = useRef<HTMLButtonElement>(null);
 
@@ -97,12 +97,11 @@ export function Partie<Q>({ jeu, titre, chapo, unite, texteSuivant, preparer, Qu
       setFeedback(null);
       return;
     }
-    try {
-      enregistrerPartie({ jeu, score: points, total: questions.length, details });
-      setErreurSauvegarde(null);
-    } catch (e) {
-      setErreurSauvegarde(e instanceof Error ? e.message : String(e));
-    }
+    setSauvegarde({ etat: 'encours' });
+    enregistrerPartie({ jeu, score: points, total: questions.length, details }).then(
+      (avertissement) => setSauvegarde(avertissement ? { etat: 'non-signee', texte: avertissement } : { etat: 'ok' }),
+      (e: unknown) => setSauvegarde({ etat: 'erreur', texte: e instanceof Error ? e.message : String(e) })
+    );
     setEcran('fin');
     window.scrollTo({ top: 0 });
   }
@@ -163,7 +162,7 @@ export function Partie<Q>({ jeu, titre, chapo, unite, texteSuivant, preparer, Qu
           score={points}
           total={questions.length}
           details={details}
-          erreurSauvegarde={erreurSauvegarde}
+          sauvegarde={sauvegarde}
           onRejouer={demarrer}
         />
       )}

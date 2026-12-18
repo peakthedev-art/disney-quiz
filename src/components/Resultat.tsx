@@ -13,18 +13,31 @@ function messageFinal(note: number): string {
   return "Une séance de rattrapage s'impose.";
 }
 
+/** Enregistrement de la partie : signature par le serveur puis stockage dans le navigateur. */
+export type Sauvegarde =
+  | { etat: 'encours' }
+  | { etat: 'ok' }
+  | { etat: 'non-signee'; texte: string }
+  | { etat: 'erreur'; texte: string };
+
+function texteSauvegarde(s: Sauvegarde): string {
+  if (s.etat === 'encours') return 'Enregistrement du score…';
+  if (s.etat === 'ok') return 'Score enregistré dans ton historique.';
+  if (s.etat === 'non-signee') return `Score enregistré dans ton historique. ${s.texte}`;
+  return `Le score n'a pas pu être enregistré. ${s.texte}`;
+}
+
 interface Props {
   jeu: NumeroJeu;
   score: number;
   total: number;
   details: Detail[];
-  /** null si la partie est enregistrée, sinon le message d'erreur */
-  erreurSauvegarde: string | null;
+  sauvegarde: Sauvegarde;
   onRejouer: () => void;
 }
 
 /** Écran de fin commun à tous les jeux : note animée, anneau, message et récap. */
-export function Resultat({ jeu, score, total, details, erreurSauvegarde, onRejouer }: Props) {
+export function Resultat({ jeu, score, total, details, sauvegarde, onRejouer }: Props) {
   const titre = useRef<HTMLHeadingElement>(null);
   const [noteAffichee, setNoteAffichee] = useState(0);
   const [rempli, setRempli] = useState(false);
@@ -90,8 +103,8 @@ export function Resultat({ jeu, score, total, details, erreurSauvegarde, onRejou
         </div>
         <div className="fin-texte">
           <p className="message-fin">{messageFinal((score * 20) / total)}</p>
-          <p className={`statut${erreurSauvegarde ? ' statut-erreur' : ''}`} role="status">
-            {erreurSauvegarde ? `Le score n'a pas pu être enregistré. ${erreurSauvegarde}` : 'Score enregistré dans ton historique.'}
+          <p className={`statut${sauvegarde.etat === 'erreur' || sauvegarde.etat === 'non-signee' ? ' statut-erreur' : ''}`} role="status">
+            {texteSauvegarde(sauvegarde)}
           </p>
           <div className="actions">
             <button className="btn btn-primaire" type="button" onClick={onRejouer}>

@@ -2,4 +2,7 @@
 node_modules/
 dist/
 sauvegardes/
+.env
+.env.*
+!.env.example
 *.tsbuildinfo

@@ -90,13 +90,22 @@ export function Profil() {
     }
   }
 
-  function telecharger() {
-    const lien = document.createElement('a');
-    lien.href = URL.createObjectURL(new Blob([exporter()], { type: 'application/json' }));
-    lien.download = `disney-quiz-${dateDuJour()}.json`;
-    lien.click();
-    setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
-    setStatutDonnees(`Export téléchargé : ${pluriel(scores.length, 'partie')} et ton profil.`);
+  async function telecharger() {
+    setStatutDonnees('Signature de l\'export…');
+    try {
+      const { texte, gardees, exclues } = await exporter();
+      const lien = document.createElement('a');
+      lien.href = URL.createObjectURL(new Blob([texte], { type: 'application/json' }));
+      lien.download = `disney-quiz-${dateDuJour()}.json`;
+      lien.click();
+      setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+      const horsExport = exclues
+        ? ` ${pluriel(exclues, 'partie non signée ou modifiée n\'a pas été exportée', 'parties non signées ou modifiées n\'ont pas été exportées')}.`
+        : '';
+      setStatutDonnees(`Export téléchargé : ${pluriel(gardees, 'partie')} et ton profil.${horsExport}`);
+    } catch (err) {
+      setStatutDonnees(`L'export a échoué. ${erreur(err)}`);
+    }
   }
 
   async function choisirFichier(e: ChangeEvent<HTMLInputElement>) {
@@ -126,8 +135,8 @@ export function Profil() {
       const texte = await lireFichier(fichier, (part) =>
         setProgression({ pourcent: part * 90, etape: 'Lecture du fichier…', etat: '' })
       );
-      setProgression({ pourcent: 90, etape: 'Enregistrement des parties…', etat: '' });
-      const bilan = importer(texte, mode);
+      setProgression({ pourcent: 90, etape: 'Vérification de la signature…', etat: '' });
+      const bilan = await importer(texte, mode);
       setProgression({ pourcent: 100, etape: 'Import terminé', etat: 'ok' });
       setMessage({ ok: true, titre: 'Import réussi', texte: bilanImport(bilan) });
     } catch (err) {
@@ -223,7 +232,10 @@ export function Profil() {
           <div className="ligne-reglage">
             <div>
               <h3>Exporter</h3>
-              <p>Télécharge ton profil et toutes tes parties dans un fichier JSON, pour les garder ou les transférer.</p>
+              <p>
+                Télécharge ton profil et tes parties dans un fichier JSON signé, pour les garder ou les transférer. Un
+                fichier modifié à la main ne pourra plus être importé.
+              </p>
             </div>
             <button className="btn btn-fantome" type="button" onClick={telecharger}>
               Télécharger (.json)
